@@ -44,6 +44,7 @@ import { useToastStore } from '~/stores/toast'
 
 definePageMeta({
   layout: 'before-login',
+  middleware: ['logged-in-redirect'],
 })
 
 const authStore = useAuthStore()

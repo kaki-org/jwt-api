@@ -14,9 +14,15 @@
   </v-container>
 </template>
 
+<script setup>
+definePageMeta({
+  layout: 'logged-in',
+  middleware: ['authentication'],
+})
+</script>
+
 <script>
 export default {
-  layout: 'logged-in',
   // falseを返すページのアクセスを制限する
   validate({ route }) {
     // account-password
