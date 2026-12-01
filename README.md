@@ -56,8 +56,12 @@ APP_NAME=BizPlanner
 ### Rails 側の設定
 
 ```sh
-dip provision
+docker compose up -d db
+bin/setup
+bin/rails db:migrate:reset db:seed
 ```
+
+ホストの Rails から DB コンテナに接続するため、`PGSQL_HOST=localhost` と `PGSQL_PORT=25432` を環境変数に設定しておく。
 
 ### Nuxt 側の設定
 
@@ -71,7 +75,7 @@ pnpm install
 terminal1
 
 ```sh
-dip rails s
+bin/rails s -p 33000
 ```
 
 terminal2

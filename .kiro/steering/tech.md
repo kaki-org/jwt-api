@@ -26,7 +26,6 @@
 ## 開発ツール
 
 - **コンテナ化**: Docker & Docker Compose
-- **プロセス管理**: dip（Docker Interaction Process）
 - **テスト**: RSpec（Rails）、ESLint（フロントエンド）
 - **コード品質**: Standard Ruby (standardrb)、Brakeman
 
@@ -35,17 +34,19 @@
 ### 開発環境セットアップ
 ```bash
 # 初期セットアップ
-dip provision
+docker compose up -d db
+bin/setup
+bin/rails db:migrate:reset db:seed
 
 # Rails APIサーバー起動
-dip rails s
+bin/rails s -p 33000
 
 # Nuxt.jsフロントエンド起動
 cd front && pnpm dev
 
 # テスト実行
-dip rspec
-dip standardrb
+bundle exec rspec
+bundle exec standardrb
 ```
 
 ### Docker操作
@@ -55,21 +56,18 @@ docker-compose up
 
 # データベースとAPIのみ起動
 docker-compose up db api
-
-# シェルアクセス
-dip sh
 ```
 
 ### データベース操作
 ```bash
 # マイグレーション実行
-dip rails db:migrate
+bin/rails db:migrate
 
 # シードデータ投入
-dip rails db:seed
+bin/rails db:seed
 
 # データベースリセット
-dip rails db:migrate:reset db:seed
+bin/rails db:migrate:reset db:seed
 ```
 
 ## 環境設定

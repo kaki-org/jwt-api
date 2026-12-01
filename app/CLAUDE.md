@@ -29,4 +29,4 @@ JWT認証は gem に任せず app/services/user_auth/ で自前実装してい�
 
 ## 検証
 
-変更後は dip standardrb (整形は --fix) → dip rspec <関連spec> を実行する。認証・認可に触れたら dip brakeman も実行する。
+変更後は bundle exec standardrb (整形は --fix) → bundle exec rspec <関連spec> を実行する。認証・認可に触れたら bundle exec brakeman も実行する。
