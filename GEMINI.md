@@ -44,7 +44,7 @@
 1. **Research**: 現状のコードと要件を深く理解する。
 2. **Strategy**: 実装方針を日本語で提示し、必要に応じてプランモード（`enter_plan_mode`）を使用する。
 3. **Execution**: `bundle exec` や `pnpm` を使用して開発・テストを行う。
-    - テスト実行: `bundle exec rspec` (バックエンド), `pnpm lint` (フロントエンド)
+    - テスト実行: `RAILS_ENV=test bundle exec rspec` (バックエンド), `pnpm lint` (フロントエンド)
     - 開発サーバー: `bin/rails s -p 33000`, `cd front && pnpm dev`
 
 ### 認証周りの変更
