@@ -32,9 +32,12 @@
 ## よく使用するコマンド
 
 ### 開発環境セットアップ
+ホストで Rails を実行するため、以下に加えて必要な環境変数を README の「Rails 側の設定」に従って設定する。
 ```bash
 # 初期セットアップ
 docker compose up -d db
+export PGSQL_HOST=localhost
+export PGSQL_PORT=25432
 bin/setup
 bin/rails db:migrate:reset db:seed
 
@@ -45,7 +48,7 @@ bin/rails s -p 33000
 cd front && pnpm dev
 
 # テスト実行
-bundle exec rspec
+RAILS_ENV=test bundle exec rspec
 bundle exec standardrb
 ```
 
