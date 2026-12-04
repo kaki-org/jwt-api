@@ -22,9 +22,9 @@
 
 <script>
 export default {
-  data({ $store }) {
+  data() {
     return {
-      homeAppBarHeight: $store.state.styles.homeAppBarHeight.appBarHeight,
+      homeAppBarHeight: useAppStore().homeAppBarHeight,
     }
   },
 }

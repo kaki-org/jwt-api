@@ -26,7 +26,7 @@ export default {
     items() {
       const currentRouteName = this.$route.name
       const items = [{ text: this.$my.pageTitle(currentRouteName) }]
-      const currentProject = this.$store.state.project.current
+      const currentProject = useProjectStore().current
       // breakpoint.xs => 600未満の場合にtrueを返す
       if (
         currentProject &&

@@ -72,10 +72,10 @@ export default {
       default: 0,
     },
   },
-  data({ $store }) {
+  data() {
     return {
       scrollY: 0,
-      homeAppBarHeight: $store.state.styles.homeAppBarHeight,
+      homeAppBarHeight: useAppStore().homeAppBarHeight,
     }
   },
   computed: {

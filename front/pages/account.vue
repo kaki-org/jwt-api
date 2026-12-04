@@ -36,7 +36,7 @@ export default {
   },
   computed: {
     currentProject() {
-      return this.$store.state.project.current
+      return useProjectStore().current
     },
   },
 }
