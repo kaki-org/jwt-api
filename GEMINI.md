@@ -13,7 +13,7 @@
 - **バックエンド**: Ruby 4.0.0 / Rails 8.1 (APIモード)
 - **フロントエンド**: Nuxt 4 / Vue 3.5 / TypeScript 5 / Vuetify ^4.0.0 / Pinia ^3.0
 - **認証**: カスタムJWT認証（Access Token / Refresh Token）
-- **インフラ**: Docker / Docker Compose / `dip`
+- **インフラ**: Docker / Docker Compose
 - **テスト/品質**: RSpec / Standard Ruby (standardrb) / Biome
 
 ## 3. 安全ルール (Safety Mandates)
@@ -32,7 +32,7 @@
 - **RSpec**: 
     - `context` や `it` の説明文は日本語で記載します。
     - `spec/support/spec_helper.rb` にある `SpecHelpers` を活用してテストを記述します。
-- **静的解析**: `dip standardrb` でコード品質を維持します (自動整形は `--fix`)。
+- **静的解析**: `bundle exec standardrb` でコード品質を維持します (自動整形は `--fix`)。
 
 ### フロントエンド (Nuxt/Vue)
 - **美しさ (Aesthetics)**: 洗練されたUI/UXを追求します。Vuetifyをベースにしつつ、必要に応じてVanilla CSSでプレミアムなデザイン（余白、タイポグラフィ、アニメーション）を実現します。
@@ -43,9 +43,9 @@
 ### 開発サイクル
 1. **Research**: 現状のコードと要件を深く理解する。
 2. **Strategy**: 実装方針を日本語で提示し、必要に応じてプランモード（`enter_plan_mode`）を使用する。
-3. **Execution**: `dip` や `pnpm` を使用して開発・テストを行う。
-    - テスト実行: `dip rspec` (バックエンド), `pnpm lint` (フロントエンド)
-    - 開発サーバー: `dip rails s`, `cd front && pnpm dev`
+3. **Execution**: `bundle exec` や `pnpm` を使用して開発・テストを行う。
+    - テスト実行: `RAILS_ENV=test bundle exec rspec` (バックエンド), `pnpm lint` (フロントエンド)
+    - 開発サーバー: `bin/rails s -p 33000`, `cd front && pnpm dev`
 
 ### 認証周りの変更
 JWT認証（`UserAuth`モジュール）やトークンライフサイクルに変更を加える際は、セキュリティリスクを最大限考慮し、必ず網羅的なテスト（RSpec）を伴う実装を行います。

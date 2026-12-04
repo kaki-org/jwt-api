@@ -10,7 +10,6 @@ jwt-rails/
 ├── db/                     # データベースファイル（マイグレーション、スキーマ、シード）
 ├── spec/                   # RSpecテストファイル
 ├── docker-compose.yml      # Dockerサービス設定
-├── dip.yml                 # Docker interaction process設定
 ├── Gemfile                 # Ruby依存関係
 └── .env                    # 環境変数
 ```

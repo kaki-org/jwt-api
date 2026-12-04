@@ -26,26 +26,30 @@
 ## 開発ツール
 
 - **コンテナ化**: Docker & Docker Compose
-- **プロセス管理**: dip（Docker Interaction Process）
 - **テスト**: RSpec（Rails）、ESLint（フロントエンド）
 - **コード品質**: Standard Ruby (standardrb)、Brakeman
 
 ## よく使用するコマンド
 
 ### 開発環境セットアップ
+ホストで Rails を実行するため、以下に加えて必要な環境変数を README の「Rails 側の設定」に従って設定する。
 ```bash
 # 初期セットアップ
-dip provision
+docker compose up -d db
+export PGSQL_HOST=localhost
+export PGSQL_PORT=25432
+bin/setup
+bin/rails db:migrate:reset db:seed
 
 # Rails APIサーバー起動
-dip rails s
+bin/rails s -p 33000
 
 # Nuxt.jsフロントエンド起動
 cd front && pnpm dev
 
 # テスト実行
-dip rspec
-dip standardrb
+RAILS_ENV=test bundle exec rspec
+bundle exec standardrb
 ```
 
 ### Docker操作
@@ -55,21 +59,18 @@ docker-compose up
 
 # データベースとAPIのみ起動
 docker-compose up db api
-
-# シェルアクセス
-dip sh
 ```
 
 ### データベース操作
 ```bash
 # マイグレーション実行
-dip rails db:migrate
+bin/rails db:migrate
 
 # シードデータ投入
-dip rails db:seed
+bin/rails db:seed
 
 # データベースリセット
-dip rails db:migrate:reset db:seed
+bin/rails db:migrate:reset db:seed
 ```
 
 ## 環境設定
