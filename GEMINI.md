@@ -45,6 +45,7 @@
 2. **Strategy**: 実装方針を日本語で提示し、必要に応じてプランモード（`enter_plan_mode`）を使用する。
 3. **Execution**: `bundle exec` や `pnpm` を使用して開発・テストを行う。
     - テスト実行: `RAILS_ENV=test bundle exec rspec` (バックエンド), `pnpm lint` (フロントエンド)
+      - 事前に `docker compose up -d db` で DB を起動し、README の環境変数 (PGSQL_HOST / PGSQL_PORT / POSTGRES_PASSWORD / BASE_URL など) を設定しておく
     - 開発サーバー: `bin/rails s -p 33000`, `cd front && pnpm dev`
 
 ### 認証周りの変更
