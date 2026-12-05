@@ -24,9 +24,9 @@ Nuxt 2 から段階移行したコードベース。Nuxt 4 の既定と異なる
 
 - グローバルミドルウェアは無い。layout と middleware は各ページの `<script setup>` 内の definePageMeta({ layout, middleware }) で宣言し、実行順はその配列順で決まる (例: pages/project.vue の ['authentication', 'get-project-list', 'get-project-current'])。ファイル名による順序制御はしない。
 - definePageMeta は pages/ 専用のマクロで、layouts/ に書いても実行されない。Options API の layout: / middleware: キー (Nuxt 2 形式) も読まれない。Options API のページは既存の `<script>` を残し、`<script setup>` ブロックを足して宣言する。
-- 子ページ (account/*, project/_id/*) には書かない。親ページの middleware は子ルートでも実行され、layout も親の meta を継承する。
+- 子ページ (`account/*`, `project/[id]/*`) には書かない。親ページの middleware は子ルートでも実行され、layout も親の meta を継承する。
 - pages/logout.vue の middleware コンポーネントオプション (Nuxt 2 形式) は Nuxt 4 では実行されない死にコード。動作中のログアウト処理と誤認しない。
-- pages/project/_id/ の _id は Nuxt 2 の動的ルート記法の残骸で、Nuxt 4 ではパラメータにならない。[id] への変換や削除を独断でしない。
+- pages/project/[id]/ のルート名は project-id-*。$my.projectLinkTo などコード側はこの名前と params.id を前提にしている。
 
 ## i18n
 
