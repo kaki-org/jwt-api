@@ -1,7 +1,6 @@
 <template>
   <v-container>
-    {{ currentProject }}
-    <nuxt-child />
+    <NuxtPage />
   </v-container>
 </template>
 
@@ -17,11 +16,6 @@ export default {
   // falseを返すページのアクセスを制限する
   validate({ store, route }) {
     return !!store.state.project.current && route.name !== 'project'
-  },
-  computed: {
-    currentProject() {
-      return useProjectStore().current
-    },
   },
 }
 </script>

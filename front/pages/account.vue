@@ -10,7 +10,7 @@
       <v-icon left> mdi-chevron-double-left </v-icon>
       {{ $my.pageTitle(dashboardPath) }}に戻る
     </v-btn>
-    <nuxt-child />
+    <NuxtPage />
   </v-container>
 </template>
 
