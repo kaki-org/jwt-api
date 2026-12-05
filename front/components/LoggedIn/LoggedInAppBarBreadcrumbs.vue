@@ -27,11 +27,11 @@ export default {
       const currentRouteName = this.$route.name
       const items = [{ text: this.$my.pageTitle(currentRouteName) }]
       const currentProject = useProjectStore().current
-      // breakpoint.xs => 600未満の場合にtrueを返す
+      // display.xs => 600未満の場合にtrueを返す (Vuetify 3)
       if (
         currentProject &&
         currentRouteName.match(/project/) &&
-        !this.$vuetify.breakpoint.xs
+        !this.$vuetify.display.xs
       ) {
         // プロジェクト名を表示する
         items.unshift({ text: currentProject.name })

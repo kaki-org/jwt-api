@@ -70,7 +70,7 @@ export default {
       },
     },
     isMobileBreakPointLessThan() {
-      const windowWidth = this.$vuetify.breakpoint.width
+      const windowWidth = this.$vuetify.display.width
       return this.mobileBreakpoint > windowWidth
     },
   },
