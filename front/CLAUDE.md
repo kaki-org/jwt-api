@@ -18,15 +18,15 @@ Nuxt 2 から段階移行したコードベース。Nuxt 4 の既定と異なる
 - 起動時のトークンリフレッシュは plugins/nuxt-client-init.ts が担う。middleware/silent-refresh-token.ts は定義のみでどこからも参照されていない。
 - ストアは Options API 形式 (defineStore + state/getters/actions)。this や他ストアを使う getter は通常関数、state のみ参照する getter はアロー関数と使い分けている。アロー関数への一括統一をしない。
 - auth ストアの expires はエポックミリ秒 (API は秒で返すため setExpires で1000倍する)。期限比較は Date.now() と直接比較する。
-- $auth (plugins/auth.js と auth.ts の二重 provide) はレガシー互換。新規コードは useAuth() と Pinia ストアを使う。
+- $auth (plugins/auth.ts) はレガシー互換。同名の provide を複数回行うと起動時に Cannot redefine property で落ちるため、1 か所でだけ provide する。新規コードは useAuth() と Pinia ストアを使う。
 
 ## ミドルウェア・ルーティング
 
 - グローバルミドルウェアは無い。layout と middleware は各ページの `<script setup>` 内の definePageMeta({ layout, middleware }) で宣言し、実行順はその配列順で決まる (例: pages/project.vue の ['authentication', 'get-project-list', 'get-project-current'])。ファイル名による順序制御はしない。
 - definePageMeta は pages/ 専用のマクロで、layouts/ に書いても実行されない。Options API の layout: / middleware: キー (Nuxt 2 形式) も読まれない。Options API のページは既存の `<script>` を残し、`<script setup>` ブロックを足して宣言する。
-- 子ページ (account/*, project/_id/*) には書かない。親ページの middleware は子ルートでも実行され、layout も親の meta を継承する。
+- 子ページ (`account/*`, `project/[id]/*`) には書かない。親ページの middleware は子ルートでも実行され、layout も親の meta を継承する。
 - pages/logout.vue の middleware コンポーネントオプション (Nuxt 2 形式) は Nuxt 4 では実行されない死にコード。動作中のログアウト処理と誤認しない。
-- pages/project/_id/ の _id は Nuxt 2 の動的ルート記法の残骸で、Nuxt 4 ではパラメータにならない。[id] への変換や削除を独断でしない。
+- pages/project/[id]/ のルート名は project-id-*。$my.projectLinkTo などコード側はこの名前と params.id を前提にしている。
 
 ## i18n
 

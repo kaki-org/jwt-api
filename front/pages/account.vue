@@ -10,7 +10,7 @@
       <v-icon left> mdi-chevron-double-left </v-icon>
       {{ $my.pageTitle(dashboardPath) }}に戻る
     </v-btn>
-    <nuxt-child />
+    <NuxtPage />
   </v-container>
 </template>
 
@@ -36,7 +36,7 @@ export default {
   },
   computed: {
     currentProject() {
-      return this.$store.state.project.current
+      return useProjectStore().current
     },
   },
 }

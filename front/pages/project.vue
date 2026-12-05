@@ -1,7 +1,6 @@
 <template>
   <v-container>
-    {{ $store.state.project.current }}
-    <nuxt-child />
+    <NuxtPage />
   </v-container>
 </template>
 

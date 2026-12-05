@@ -137,12 +137,12 @@ declare module 'vue' {
   }
 }
 
-export default defineNuxtPlugin((nuxtApp) => {
-  // 認証インスタンスを作成してプロバイド
+export default defineNuxtPlugin(() => {
+  // 認証インスタンスを作成
   const auth = new Authentication()
-  nuxtApp.provide('auth', auth)
 
   // グローバルに$authとしてアクセス可能にする
+  // (nuxtApp.provide と併用すると $auth を二重定義して起動時に TypeError になる)
   return {
     provide: {
       auth,
