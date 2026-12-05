@@ -69,8 +69,7 @@ export default {
       },
     },
     isMobileBreakPointLessThan() {
-      const windowWidth = this.$vuetify.display.width
-      return this.mobileBreakpoint > windowWidth
+      return this.mobileBreakpoint > this.$vuetify.display.width
     },
   },
 }

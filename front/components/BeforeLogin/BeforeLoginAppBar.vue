@@ -22,10 +22,10 @@
 
 <script>
 export default {
-  data() {
-    return {
-      homeAppBarHeight: useAppStore().homeAppBarHeight,
-    }
+  computed: {
+    homeAppBarHeight() {
+      return useAppStore().homeAppBarHeight
+    },
   },
 }
 </script>
