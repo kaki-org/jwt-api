@@ -154,7 +154,7 @@ export default {
   },
   computed: {
     recentProjects() {
-      const copyProjects = Array.from(this.$store.state.project.list)
+      const copyProjects = Array.from(useProjectStore().list)
       return copyProjects.sort((a, b) => {
         if (a.updatedAt > b.updatedAt) {
           return -1
