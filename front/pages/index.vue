@@ -65,6 +65,12 @@
   </v-app>
 </template>
 
+<script setup>
+definePageMeta({
+  middleware: ['logged-in-redirect'],
+})
+</script>
+
 <script>
 import HomeAbout from '~/components/Home/HomeAbout'
 import HomeCompany from '~/components/Home/HomeCompany'
@@ -80,7 +86,6 @@ export default {
     HomeContact,
     HomeCompany,
   },
-  middleware: ['logged-in-redirect'],
   data() {
     return {
       imgHeight: 500,
