@@ -55,8 +55,21 @@ APP_NAME=BizPlanner
 
 ### Rails 側の設定
 
+Rails はホストで実行し、DB だけをコンテナで動かす。Rails は `.env` を読み込まないため、次の環境変数を `.envrc`（direnv）などでシェルに設定しておく。
+
+| 変数 | 値の例 | 用途 |
+|---|---|---|
+| `PGSQL_HOST` | `localhost` | DB コンテナへの接続先（未設定だと `db` になり接続できない） |
+| `PGSQL_PORT` | `25432` | DB コンテナの公開ポート |
+| `POSTGRES_PASSWORD` | `.env` と同じ値 | DB のパスワード |
+| `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる |
+| `API_DOMAIN` | `localhost:3000` | フロントエンドのドメイン |
+| `SECRET_KEY_BASE` | 任意の値 | Rails の秘密鍵 |
+
 ```sh
-dip provision
+docker compose up -d db
+bin/setup
+bin/rails db:migrate:reset db:seed
 ```
 
 ### Nuxt 側の設定
@@ -71,7 +84,7 @@ pnpm install
 terminal1
 
 ```sh
-dip rails s
+bin/rails s -p 33000
 ```
 
 terminal2
@@ -256,42 +269,6 @@ irb(main):006:0>
 コントラストの判定は下記 URL から行うことができます。
 
 https://dequeuniversity.com/rules/axe/3.2/color-contrast
-
-```
-teruo.kakikubo@QCPF6X4PQY ~/Documents/dietplus-server % time dip bundle exec rspec spec/requests/kenpo/events_spec.rb
-[+] Running 2/0
- ⠿ Container dietplus-server-db-1     Running                                                                                                                                                0.0s
- ⠿ Container dietplus-server-redis-1  Running                                                                                                                                                0.0s
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_1' is reserved for numbered parameter; consider another name
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_2' is reserved for numbered parameter; consider another name
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_3' is reserved for numbered parameter; consider another name
-.
-
-Finished in 12.73 seconds (files took 14.75 seconds to load)
-1 example, 0 failures
-
-dip bundle exec rspec spec/requests/kenpo/events_spec.rb  0.28s user 0.19s system 1% cpu 29.109 total
-teruo.kakikubo@QCPF6X4PQY ~/Documents/dietplus-server %
-
-```
-
-↓
-
-```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/dietplus-server % time dip bundle exec rspec spec/requests/kenpo/events_spec.rb
-[+] Running 2/0
- ⠿ Container dietplus-server-db-1     Running                                                                                                                                                0.0s
- ⠿ Container dietplus-server-redis-1  Running                                                                                                                                                0.0s
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_1' is reserved for numbered parameter; consider another name
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_2' is reserved for numbered parameter; consider another name
-/usr/local/bundle/gems/mime-types-3.3/lib/mime/types/logger.rb:30: warning: `_3' is reserved for numbered parameter; consider another name
-.
-
-Finished in 7.73 seconds (files took 9.7 seconds to load)
-1 example, 0 failures
-
-dip bundle exec rspec spec/requests/kenpo/events_spec.rb  0.27s user 0.19s system 2% cpu 18.988 total
-```
 
 ### heroku での環境変数のセット
 
