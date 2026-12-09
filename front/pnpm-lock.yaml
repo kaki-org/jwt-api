@@ -193,7 +193,7 @@ importers:
         version: 11.4.26
       '@intlify/shared':
         specifier: ^11.4.20
-        version: 11.4.25
+        version: 11.4.26
       '@mdi/font':
         specifier: ^7.4.47
         version: 7.4.47
@@ -4768,7 +4768,7 @@ snapshots:
   '@intlify/bundle-utils@11.2.8(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))':
     dependencies:
       '@intlify/message-compiler': 11.4.24
-      '@intlify/shared': 11.4.25
+      '@intlify/shared': 11.4.26
       acorn: 8.18.0
       esbuild: 0.25.12
       jsonc-eslint-parser: 2.4.2
@@ -4846,8 +4846,8 @@ snapshots:
   '@intlify/unplugin-vue-i18n@11.2.8(rollup@4.68.8)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.0))(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))':
     dependencies:
       '@intlify/bundle-utils': 11.2.8(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))
-      '@intlify/shared': 11.4.25
-      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.4.25)(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))
+      '@intlify/shared': 11.4.26
+      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.4.26)(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))
       '@rollup/pluginutils': 5.4.0(rollup@4.68.8)
       '@typescript-eslint/scope-manager': 8.65.0
       '@typescript-eslint/typescript-estree': 8.65.0(supports-color@10.2.2)(typescript@5.9.3)
@@ -4869,12 +4869,12 @@ snapshots:
 
   '@intlify/utils@0.14.1': {}
 
-  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.4.25)(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))':
+  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.4.26)(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))':
     dependencies:
       '@babel/parser': 7.29.13
       '@vue/compiler-dom': 3.5.46
     optionalDependencies:
-      '@intlify/shared': 11.4.25
+      '@intlify/shared': 11.4.26
       vue: 3.5.46(typescript@5.9.3)
       vue-i18n: 11.4.24(vue@3.5.46(typescript@5.9.3))
 
@@ -5370,7 +5370,7 @@ snapshots:
       '@intlify/core': 11.4.23
       '@intlify/h3': 1.0.0
       '@intlify/message-compiler': 11.4.24
-      '@intlify/shared': 11.4.25
+      '@intlify/shared': 11.4.26
       '@intlify/unplugin-vue-i18n': 11.2.8(rollup@4.68.8)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.0))(vue-i18n@11.4.24(vue@3.5.46(typescript@5.9.3)))(vue@3.5.46(typescript@5.9.3))
       '@intlify/utils': 0.14.1
       '@miyaneee/rollup-plugin-json5': 1.2.0(rollup@4.68.8)
