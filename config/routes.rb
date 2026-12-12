@@ -5,6 +5,10 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "articles#index"
+
+  # ヘルスチェック (Rails::HealthController は ActionController::Base 継承のため XHR ヘッダー不要)
+  get "up" => "rails/health#show", :as => :rails_health_check
+
   namespace :api do
     namespace :v1 do
       # auth_token

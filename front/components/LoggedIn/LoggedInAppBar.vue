@@ -38,9 +38,9 @@ export default {
       default: false,
     },
   },
-  data({ $store }) {
+  data() {
     return {
-      homePath: $store.state.loggedIn.homePath,
+      homePath: useAppStore().loggedIn.homePath,
     }
   },
   computed: {
