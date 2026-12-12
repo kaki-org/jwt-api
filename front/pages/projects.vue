@@ -116,11 +116,16 @@
   </div>
 </template>
 
+<script setup>
+definePageMeta({
+  layout: 'logged-in',
+  middleware: ['authentication', 'get-project-list'],
+})
+</script>
+
 <script>
 import homeImg from '~/assets/images/logged-in/home.png'
 export default {
-  layout: 'logged-in',
-  middleware: ['get-project-list'],
   data() {
     return {
       homeImg,
@@ -149,7 +154,7 @@ export default {
   },
   computed: {
     recentProjects() {
-      const copyProjects = Array.from(this.$store.state.project.list)
+      const copyProjects = Array.from(useProjectStore().list)
       return copyProjects.sort((a, b) => {
         if (a.updatedAt > b.updatedAt) {
           return -1

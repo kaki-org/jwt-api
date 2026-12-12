@@ -30,9 +30,15 @@
   </user-form-card>
 </template>
 
+<script setup>
+definePageMeta({
+  layout: 'before-login',
+  middleware: ['logged-in-redirect'],
+})
+</script>
+
 <script>
 export default {
-  layout: 'before-login',
   data() {
     return {
       isValid: false,

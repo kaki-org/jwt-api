@@ -72,13 +72,15 @@ export default {
       default: 0,
     },
   },
-  data({ $store }) {
+  data() {
     return {
       scrollY: 0,
-      homeAppBarHeight: $store.state.styles.homeAppBarHeight,
     }
   },
   computed: {
+    homeAppBarHeight() {
+      return useAppStore().homeAppBarHeight
+    },
     // 500 - 56 = 444px超の場合trueを返す
     isScrollPoint() {
       return this.scrollY > this.imgHeight - this.homeAppBarHeight

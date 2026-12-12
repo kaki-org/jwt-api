@@ -18,14 +18,6 @@
 </template>
 
 <script setup lang="ts">
-// Nuxt 4.x対応のプロジェクトレイアウト
-// Composition API + definePageMeta形式に最適化
-
-// ミドルウェアの設定
-definePageMeta({
-  middleware: ['authentication', 'get-project-list', 'get-project-current'],
-})
-
 // リアクティブな状態管理
 const drawer = ref<boolean | null>(null)
 

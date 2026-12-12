@@ -79,9 +79,6 @@
    - 特定のテストファイルを実行
    - 特定のテストを実行
 
-2. **Dockerを使用する場合**:
-   - dipを使用してテストを実行
-
 #### テストの作成
 
 1. **テスト構造**:
@@ -130,7 +127,7 @@
    - プロジェクトはコードスタイル強制のためにStandard Ruby (standardrb) を使用しています
    - ルールは Standard 固定で、cop ごとの設定変更はしません（standard-rails で Rails 用 cop も有効）
    - 対象 Ruby バージョンは `.tool-versions` から自動判定されます
-   - `dip standardrb --fix` で自動整形できます
+   - `bundle exec standardrb --fix` で自動整形できます
 
 2. **JWT 実装**:
    - アプリケーションはカスタムJWT認証を使用しています

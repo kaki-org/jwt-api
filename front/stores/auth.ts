@@ -107,10 +107,10 @@ export const useAuthStore = defineStore('auth', {
     // ログイン処理
     async login(credentials: { email: string; password: string }) {
       const { post } = useApi()
-      const response = await post<LoginResponse>(
-        '/api/v1/auth_token',
-        credentials
-      )
+      // API は { auth: { email, password } } の形を要求する (apidoc/openapi.yaml の AuthRequest)
+      const response = await post<LoginResponse>('/api/v1/auth_token', {
+        auth: credentials,
+      })
       this.setAuth(response)
       return response
     },

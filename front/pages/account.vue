@@ -10,13 +10,19 @@
       <v-icon left> mdi-chevron-double-left </v-icon>
       {{ $my.pageTitle(dashboardPath) }}に戻る
     </v-btn>
-    <nuxt-child />
+    <NuxtPage />
   </v-container>
 </template>
 
+<script setup>
+definePageMeta({
+  layout: 'logged-in',
+  middleware: ['authentication'],
+})
+</script>
+
 <script>
 export default {
-  layout: 'logged-in',
   // falseを返すページのアクセスを制限する
   validate({ route }) {
     // account-password
@@ -30,7 +36,7 @@ export default {
   },
   computed: {
     currentProject() {
-      return this.$store.state.project.current
+      return useProjectStore().current
     },
   },
 }
