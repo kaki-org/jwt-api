@@ -23,7 +23,7 @@
       <v-list-item
         v-for="(nav, i) in navMenus"
         :key="`nav-${i}`"
-        :to="$my.projectLinkTo($route.params.id, nav.name)"
+        :to="projectLinkTo($route.params.id, nav.name)"
       >
         <v-list-item-icon>
           <v-icon v-text="nav.icon" />
@@ -31,7 +31,7 @@
 
         <v-list-item-content>
           <v-list-item-title>
-            {{ $my.pageTitle(nav.name) }}
+            {{ pageTitle(nav.name) }}
           </v-list-item-title>
         </v-list-item-content>
       </v-list-item>
@@ -41,6 +41,10 @@
 
 <script>
 export default {
+  setup() {
+    const { pageTitle, projectLinkTo } = useMy()
+    return { pageTitle, projectLinkTo }
+  },
   props: {
     drawer: {
       type: Boolean,

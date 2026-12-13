@@ -25,14 +25,13 @@
 
 <script>
 export default {
-  data({ $route, $config: { appName }, $my }) {
-    return {
-      appName,
-      // $route.name => /signup = name: signup
-      // $route.name => /account/settings = name: account-settings
-      // `pages.${$route.name}` => pages.login
-      pageTitle: $my.pageTitle($route.name),
-    }
+  setup() {
+    const { pageTitle } = useMy()
+    // /signup => signup => pages.signup
+    return { pageTitle: pageTitle(useRoute().name) }
+  },
+  data({ $config: { appName } }) {
+    return { appName }
   },
 }
 </script>
