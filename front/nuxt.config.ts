@@ -33,7 +33,6 @@ export default defineNuxtConfig({
   // Note: Plugins are now auto-imported from plugins/ directory in Nuxt 4.x
   // plugins: [
   //   'plugins/auth',
-  //   'plugins/my-inject',
   //   'plugins/nuxt-client-init',
   // ],
 
