@@ -21,17 +21,11 @@ describe('useMy', () => {
 
   describe('pageTitle', () => {
     it.each([
-      ['login', 'pages.login'],
-      ['account-settings', 'pages.account.settings'],
-      ['project-id-dashboard', 'pages.project.id.dashboard'],
-    ])('ルート名 %s を翻訳キー %s の文言に変換する', (routeName, key) => {
-      const title = useMy().pageTitle(routeName)
-      expect(title).not.toBe(key)
-      expect(title).toBe(
-        key
-          .split('.')
-          .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], ja)
-      )
+      ['login', 'ログイン'],
+      ['account-settings', 'アカウント設定'],
+      ['project-id-dashboard', 'ダッシュボード'],
+    ])('ルート名 %s を「%s」に変換する', (routeName, title) => {
+      expect(useMy().pageTitle(routeName)).toBe(title)
     })
   })
 
