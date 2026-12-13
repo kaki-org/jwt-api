@@ -22,10 +22,14 @@
 
 <script>
 export default {
+  setup() {
+    const { pageTitle } = useMy()
+    return { pageTitle }
+  },
   computed: {
     items() {
       const currentRouteName = this.$route.name
-      const items = [{ text: this.$my.pageTitle(currentRouteName) }]
+      const items = [{ text: this.pageTitle(currentRouteName) }]
       const projectName = useProjectStore().currentProjectName
       if (
         projectName &&

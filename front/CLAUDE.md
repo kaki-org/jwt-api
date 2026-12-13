@@ -26,7 +26,7 @@ Nuxt 2 から段階移行したコードベース。Nuxt 4 の既定と異なる
 - definePageMeta は pages/ 専用のマクロで、layouts/ に書いても実行されない。Options API の layout: / middleware: キー (Nuxt 2 形式) も読まれない。Options API のページは既存の `<script>` を残し、`<script setup>` ブロックを足して宣言する。
 - 子ページ (`account/*`, `project/[id]/*`) には書かない。親ページの middleware は子ルートでも実行され、layout も親の meta を継承する。
 - pages/logout.vue の middleware コンポーネントオプション (Nuxt 2 形式) は Nuxt 4 では実行されない死にコード。動作中のログアウト処理と誤認しない。
-- pages/project/[id]/ のルート名は project-id-*。$my.projectLinkTo などコード側はこの名前と params.id を前提にしている。
+- pages/project/[id]/ のルート名は project-id-*。useMy() の projectLinkTo などコード側はこの名前と params.id を前提にしている。
 
 ## i18n
 

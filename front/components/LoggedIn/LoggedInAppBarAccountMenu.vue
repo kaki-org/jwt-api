@@ -39,7 +39,7 @@
           </v-list-item-icon>
           <v-list-item-title>
             <!-- pages.account.settings -->
-            {{ $my.pageTitle(menu.name) }}
+            {{ pageTitle(menu.name) }}
           </v-list-item-title>
         </v-list-item>
       </template>
@@ -49,6 +49,10 @@
 
 <script>
 export default {
+  setup() {
+    const { pageTitle } = useMy()
+    return { pageTitle }
+  },
   data() {
     return {
       menus: [

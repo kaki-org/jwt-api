@@ -62,7 +62,7 @@
                     block
                     :height="card.height"
                     :elevation="card.elevation"
-                    :to="$my.projectLinkTo(project.id)"
+                    :to="projectLinkTo(project.id)"
                     class="text-capitalize"
                   >
                     <v-card-title class="pb-1 d-block text-truncate">
@@ -70,7 +70,7 @@
                     </v-card-title>
                     <v-card-text class="caption">
                       <v-icon size="14"> mdi-update </v-icon>
-                      {{ $my.dateFormat(project.updatedAt) }}
+                      {{ dateFormat(project.updatedAt) }}
                     </v-card-text>
                   </v-card>
                 </v-col>
@@ -100,14 +100,14 @@
           >
             <template #[`item.name`]="{ item }">
               <nuxt-link
-                :to="$my.projectLinkTo(item.id)"
+                :to="projectLinkTo(item.id)"
                 class="text-decoration-none"
               >
                 {{ item.name }}
               </nuxt-link>
             </template>
             <template #[`item.updatedAt`]="{ item }">
-              {{ $my.dateFormat(item.updatedAt) }}
+              {{ dateFormat(item.updatedAt) }}
             </template>
           </v-data-table>
         </v-col>
@@ -121,6 +121,8 @@ definePageMeta({
   layout: 'logged-in',
   middleware: ['authentication', 'get-project-list'],
 })
+
+const { dateFormat, projectLinkTo } = useMy()
 </script>
 
 <script>
