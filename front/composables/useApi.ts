@@ -114,11 +114,11 @@ export const useApi = () => {
 
   /**
    * リクエストを送り、401 なら 1 回だけ refresh して再試行する
-   * refresh に失敗したら認証状態をクリアしてログインページへ遷移し、元のエラーを投げる
+   * refresh に失敗したらログインページへ遷移し、元のエラーを投げる（認証状態は refreshToken がクリアする）
    */
-  const request = async <T>(
+  const request = async <T = unknown>(
     url: string,
-    options: ApiRequestOptions
+    options: ApiRequestOptions = {}
   ): Promise<T> => {
     const fetchOptions = createFetchOptions(options)
     try {
@@ -134,7 +134,6 @@ export const useApi = () => {
       try {
         await authStore.refreshToken()
       } catch {
-        authStore.resetAuth()
         toastStore.showError(
           '認証の有効期限が切れました。再度ログインしてください。'
         )
@@ -282,19 +281,6 @@ export const useApi = () => {
     })
   }
 
-  /**
-   * カスタムfetchリクエスト
-   * @param url リクエストURL
-   * @param options fetchオプション
-   * @returns レスポンスデータ
-   */
-  const fetch = async <T = unknown>(
-    url: string,
-    options: ApiRequestOptions = {}
-  ): Promise<T> => {
-    return await request<T>(url, options)
-  }
-
   return {
     // HTTPメソッド
     get,
@@ -302,7 +288,8 @@ export const useApi = () => {
     put,
     patch,
     delete: del,
-    fetch,
+    // カスタムfetchリクエスト
+    fetch: request,
 
     // ユーティリティ
     createFetchOptions,

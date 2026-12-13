@@ -15,7 +15,6 @@ describe('useApi の 401 処理', () => {
   const authStore = {
     token: 'old-token',
     refreshToken: vi.fn(),
-    resetAuth: vi.fn(),
   }
   const toastStore = { showError: vi.fn() }
 
@@ -53,13 +52,12 @@ describe('useApi の 401 処理', () => {
     expect($fetch).toHaveBeenCalledTimes(2)
   })
 
-  it('refresh に失敗したら認証状態をクリアしてログイン画面へ遷移してからエラーを投げる', async () => {
+  it('refresh に失敗したらログイン画面へ遷移してからエラーを投げる', async () => {
     $fetch.mockRejectedValue(unauthorized)
     authStore.refreshToken.mockRejectedValue(new Error('refresh failed'))
 
     await expect(useApi().get('/api/v1/projects')).rejects.toBe(unauthorized)
 
-    expect(authStore.resetAuth).toHaveBeenCalled()
     expect(navigateTo).toHaveBeenCalledWith('/login')
     expect($fetch).toHaveBeenCalledTimes(1)
   })
