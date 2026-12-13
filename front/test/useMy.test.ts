@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18n } from 'vue-i18n'
 import { useMy } from '../composables/useMy'
+import en from '../locales/en.json'
 import ja from '../locales/ja.json'
 
 describe('useMy', () => {
   beforeEach(() => {
     // useI18n は Nuxt の自動インポートなので、実際の ja ロケールを読んだ vue-i18n で置き換える
-    const i18n = createI18n({ legacy: false, locale: 'ja', messages: { ja } })
+    const i18n = createI18n({
+      legacy: false,
+      locale: 'ja',
+      messages: { ja, en },
+    })
     vi.stubGlobal('useI18n', () => i18n.global)
   })
 
