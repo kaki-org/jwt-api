@@ -12,15 +12,17 @@ type ResponseErrorHook = (context: {
 }) => void
 
 const callOnResponseError = (
-  options: Parameters<ReturnType<typeof useApi>['createFetchOptions']>[0],
   status: number,
-  statusText: string
+  options: Parameters<ReturnType<typeof useApi>['createFetchOptions']>[0] = {}
 ) => {
   const { createFetchOptions } = useApi()
   const hook = createFetchOptions(options)
     ?.onResponseError as unknown as ResponseErrorHook
   return () =>
-    hook({ request: '/test', response: { status, statusText, _data: null } })
+    hook({
+      request: '/test',
+      response: { status, statusText: '', _data: null },
+    })
 }
 
 describe('useApi の onResponseError', () => {
@@ -40,32 +42,25 @@ describe('useApi の onResponseError', () => {
   })
 
   it('statusCode を持つ ApiError を throw し、共通トーストを出す', () => {
-    const run = callOnResponseError({}, 404, 'Not Found')
+    const run = callOnResponseError(404)
 
-    expect(run).toThrow(ApiError)
-    expect(run).toThrow(expect.objectContaining({ statusCode: 404 }))
+    expect(run).toThrow(
+      expect.objectContaining({ name: 'ApiError', statusCode: 404 })
+    )
     expect(showError).toHaveBeenCalledWith(
       '要求されたリソースが見つかりません。'
     )
   })
 
   it('suppressErrorToast: true なら共通トーストを出さずに throw する', () => {
-    const run = callOnResponseError(
-      { suppressErrorToast: true },
-      404,
-      'Not Found'
-    )
+    const run = callOnResponseError(404, { suppressErrorToast: true })
 
     expect(run).toThrow(ApiError)
     expect(showError).not.toHaveBeenCalled()
   })
 
   it('suppressErrorToast: true でも 401 はトークンリフレッシュを試みる', () => {
-    const run = callOnResponseError(
-      { suppressErrorToast: true },
-      401,
-      'Unauthorized'
-    )
+    const run = callOnResponseError(401, { suppressErrorToast: true })
 
     expect(run).toThrow(ApiError)
     expect(checkAndRefreshToken).toHaveBeenCalled()

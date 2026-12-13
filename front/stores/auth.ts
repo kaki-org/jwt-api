@@ -108,7 +108,7 @@ export const useAuthStore = defineStore('auth', {
     async login(credentials: { email: string; password: string }) {
       const { post } = useApi()
       // API は { auth: { email, password } } の形を要求する (apidoc/openapi.yaml の AuthRequest)
-      // 失敗時のトーストは呼び出し側 (pages/login.vue) が出す
+      // 失敗時のトーストは呼び出し側 (pages/login.vue, composables/useAuth.ts) が出す
       const response = await post<LoginResponse>(
         '/api/v1/auth_token',
         { auth: credentials },

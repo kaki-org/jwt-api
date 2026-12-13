@@ -5,20 +5,18 @@ import type { $Fetch } from 'nitropack'
  * 呼び出し側は `error instanceof ApiError` で絞り込み、statusCode で判定する。
  */
 export class ApiError extends Error {
-  readonly statusCode: number
-  readonly statusMessage: string
-  readonly data?: unknown
-
-  constructor(statusCode: number, statusMessage: string, data?: unknown) {
+  constructor(
+    readonly statusCode: number,
+    readonly statusMessage: string,
+    readonly data?: unknown
+  ) {
     super(`API Error ${statusCode}: ${statusMessage}`)
     this.name = 'ApiError'
-    this.statusCode = statusCode
-    this.statusMessage = statusMessage
-    this.data = data
   }
 }
 
-type ApiRequestOptions = Parameters<$Fetch>[1] & {
+type FetchOptions = Parameters<$Fetch>[1]
+type ApiRequestOptions = FetchOptions & {
   /** true にすると 401 以外のエラートーストを出さない (呼び出し側で表示する場合に使う) */
   suppressErrorToast?: boolean
 }
@@ -44,8 +42,8 @@ export const useApi = () => {
   const createFetchOptions = ({
     suppressErrorToast = false,
     ...options
-  }: ApiRequestOptions = {}): ApiRequestOptions => {
-    const defaultOptions: ApiRequestOptions = {
+  }: ApiRequestOptions = {}): FetchOptions => {
+    const defaultOptions: FetchOptions = {
       baseURL,
       headers: {
         'Content-Type': 'application/json',
