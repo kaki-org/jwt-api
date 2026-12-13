@@ -49,8 +49,8 @@ vendor/*
 .local
 .idea
 
-!coverage/.keep
 coverage/*
+!coverage/.keep
 .config/gh
 # Kiro IDE files - exclude all except steering, specs, and settings
 .kiro/*
