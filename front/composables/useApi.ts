@@ -1,12 +1,27 @@
 import type { $Fetch } from 'nitropack'
 
-interface ApiError {
-  statusCode: number
-  statusMessage: string
-  data?: unknown
+/**
+ * useApi が API のエラーレスポンス時に throw するエラー。
+ * 呼び出し側は `error instanceof ApiError` で絞り込み、statusCode で判定する。
+ */
+export class ApiError extends Error {
+  readonly statusCode: number
+  readonly statusMessage: string
+  readonly data?: unknown
+
+  constructor(statusCode: number, statusMessage: string, data?: unknown) {
+    super(`API Error ${statusCode}: ${statusMessage}`)
+    this.name = 'ApiError'
+    this.statusCode = statusCode
+    this.statusMessage = statusMessage
+    this.data = data
+  }
 }
 
-type ApiRequestOptions = Parameters<$Fetch>[1]
+type ApiRequestOptions = Parameters<$Fetch>[1] & {
+  /** true にすると 401 以外のエラートーストを出さない (呼び出し側で表示する場合に使う) */
+  suppressErrorToast?: boolean
+}
 type ApiRequestBody = Record<string, unknown> | BodyInit | null | undefined
 
 /**
@@ -26,9 +41,10 @@ export const useApi = () => {
    * @param options カスタムオプション
    * @returns マージされたfetchオプション
    */
-  const createFetchOptions = (
-    options: ApiRequestOptions = {}
-  ): ApiRequestOptions => {
+  const createFetchOptions = ({
+    suppressErrorToast = false,
+    ...options
+  }: ApiRequestOptions = {}): ApiRequestOptions => {
     const defaultOptions: ApiRequestOptions = {
       baseURL,
       headers: {
@@ -60,11 +76,11 @@ export const useApi = () => {
       },
       // エラーハンドリング
       onResponseError({ request, response }) {
-        const error: ApiError = {
-          statusCode: response.status,
-          statusMessage: response.statusText,
-          data: response._data,
-        }
+        const error = new ApiError(
+          response.status,
+          response.statusText,
+          response._data
+        )
 
         // 開発環境でのエラーログ
         if (import.meta.dev) {
@@ -75,25 +91,9 @@ export const useApi = () => {
         if (response.status === 401) {
           handleUnauthorizedError()
         }
-        // 403エラー（認可エラー）の処理
-        else if (response.status === 403) {
-          handleForbiddenError()
-        }
-        // 404エラー（リソースが見つからない）の処理
-        else if (response.status === 404) {
-          handleNotFoundError()
-        }
-        // 422エラー（バリデーションエラー）の処理
-        else if (response.status === 422) {
-          handleValidationError(error.data)
-        }
-        // 500エラー（サーバーエラー）の処理
-        else if (response.status >= 500) {
-          handleServerError()
-        }
-        // その他のエラー
-        else {
-          handleGenericError(error)
+        // 呼び出し側がトーストを出す場合は共通トーストを出さない
+        else if (!suppressErrorToast) {
+          showErrorToast(error)
         }
 
         // エラーを再スローして呼び出し元で処理できるようにする
@@ -126,6 +126,24 @@ export const useApi = () => {
         '認証の有効期限が切れました。再度ログインしてください。'
       )
       await navigateTo('/login')
+    }
+  }
+
+  /**
+   * 401 以外のエラーをステータスに応じたトーストで通知する
+   * @param error エラー情報
+   */
+  const showErrorToast = (error: ApiError) => {
+    if (error.statusCode === 403) {
+      handleForbiddenError()
+    } else if (error.statusCode === 404) {
+      handleNotFoundError()
+    } else if (error.statusCode === 422) {
+      handleValidationError(error.data)
+    } else if (error.statusCode >= 500) {
+      handleServerError()
+    } else {
+      handleGenericError(error)
     }
   }
 
