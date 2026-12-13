@@ -21,9 +21,9 @@
 
 <script>
 export default {
-  data({ $config: { appName } }) {
+  data({ $config }) {
     return {
-      appName,
+      appName: $config.public.appName,
       height: 32,
     }
   },

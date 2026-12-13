@@ -30,8 +30,8 @@ export default {
     // /signup => signup => pages.signup
     return { pageTitle: pageTitle(useRoute().name) }
   },
-  data({ $config: { appName } }) {
-    return { appName }
+  data({ $config }) {
+    return { appName: $config.public.appName }
   },
 }
 </script>
