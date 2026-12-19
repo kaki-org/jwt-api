@@ -5,10 +5,15 @@
     color="black"
     to="/login"
   >
-    {{ $my.pageTitle('login') }}
+    {{ pageTitle('login') }}
   </v-btn>
 </template>
 
 <script>
-export default {}
+export default {
+  setup() {
+    const { pageTitle } = useMy()
+    return { pageTitle }
+  },
+}
 </script>
