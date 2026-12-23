@@ -5,10 +5,10 @@
       small
       plain
       color="primary"
-      :to="$my.projectLinkTo(currentProject.id, dashboardPath)"
+      :to="projectLinkTo(currentProject.id, dashboardPath)"
     >
       <v-icon left> mdi-chevron-double-left </v-icon>
-      {{ $my.pageTitle(dashboardPath) }}に戻る
+      {{ pageTitle(dashboardPath) }}に戻る
     </v-btn>
     <NuxtPage />
   </v-container>
@@ -19,6 +19,8 @@ definePageMeta({
   layout: 'logged-in',
   middleware: ['authentication'],
 })
+
+const { pageTitle, projectLinkTo } = useMy()
 </script>
 
 <script>

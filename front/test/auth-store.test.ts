@@ -26,9 +26,11 @@ describe('useAuthStore().login', () => {
 
     await useAuthStore().login(credentials)
 
-    expect(post).toHaveBeenCalledWith('/api/v1/auth_token', {
-      auth: credentials,
-    })
+    expect(post).toHaveBeenCalledWith(
+      '/api/v1/auth_token',
+      { auth: credentials },
+      { suppressErrorToast: true }
+    )
   })
 })
 

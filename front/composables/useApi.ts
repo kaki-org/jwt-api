@@ -1,12 +1,25 @@
 import type { $Fetch } from 'nitropack'
 
-interface ApiError {
-  statusCode: number
-  statusMessage: string
-  data?: unknown
+/**
+ * useApi が API のエラーレスポンス時に throw するエラー。
+ * 呼び出し側は `error instanceof ApiError` で絞り込み、statusCode で判定する。
+ */
+export class ApiError extends Error {
+  constructor(
+    readonly statusCode: number,
+    readonly statusMessage: string,
+    readonly data?: unknown
+  ) {
+    super(`API Error ${statusCode}: ${statusMessage}`)
+    this.name = 'ApiError'
+  }
 }
 
-type ApiRequestOptions = Parameters<$Fetch>[1]
+type FetchOptions = Parameters<$Fetch>[1]
+type ApiRequestOptions = FetchOptions & {
+  /** true にすると 401 以外のエラートーストを出さない (呼び出し側で表示する場合に使う) */
+  suppressErrorToast?: boolean
+}
 type ApiRequestBody = Record<string, unknown> | BodyInit | null | undefined
 
 // リフレッシュトークン Cookie で認証するエンドポイント（401 時の refresh 対象外）
@@ -29,10 +42,11 @@ export const useApi = () => {
    * @param options カスタムオプション
    * @returns マージされたfetchオプション
    */
-  const createFetchOptions = (
-    options: ApiRequestOptions = {}
-  ): ApiRequestOptions => {
-    const defaultOptions: ApiRequestOptions = {
+  const createFetchOptions = ({
+    suppressErrorToast = false,
+    ...options
+  }: ApiRequestOptions = {}): FetchOptions => {
+    const defaultOptions: FetchOptions = {
       baseURL,
       headers: {
         'Content-Type': 'application/json',
@@ -63,11 +77,11 @@ export const useApi = () => {
       },
       // エラーハンドリング
       onResponseError({ request, response }) {
-        const error: ApiError = {
-          statusCode: response.status,
-          statusMessage: response.statusText,
-          data: response._data,
-        }
+        const error = new ApiError(
+          response.status,
+          response.statusText,
+          response._data
+        )
 
         // 開発環境でのエラーログ
         if (import.meta.dev) {
@@ -75,25 +89,9 @@ export const useApi = () => {
         }
 
         // 401エラーは refresh と再試行を待てる request() で処理する
-        // 403エラー（認可エラー）の処理
-        if (response.status === 403) {
-          handleForbiddenError()
-        }
-        // 404エラー（リソースが見つからない）の処理
-        else if (response.status === 404) {
-          handleNotFoundError()
-        }
-        // 422エラー（バリデーションエラー）の処理
-        else if (response.status === 422) {
-          handleValidationError(error.data)
-        }
-        // 500エラー（サーバーエラー）の処理
-        else if (response.status >= 500) {
-          handleServerError()
-        }
-        // その他のエラー
-        else if (response.status !== 401) {
-          handleGenericError(error)
+        // 呼び出し側がトーストを出す場合は共通トーストを出さない
+        if (response.status !== 401 && !suppressErrorToast) {
+          showErrorToast(error)
         }
 
         // エラーを再スローして呼び出し元で処理できるようにする
@@ -142,6 +140,24 @@ export const useApi = () => {
       }
       // 再試行の Authorization は onRequest が refresh 後のトークンで付け直す
       return await $fetch<T>(url, fetchOptions)
+    }
+  }
+
+  /**
+   * 401 以外のエラーをステータスに応じたトーストで通知する
+   * @param error エラー情報
+   */
+  const showErrorToast = (error: ApiError) => {
+    if (error.statusCode === 403) {
+      handleForbiddenError()
+    } else if (error.statusCode === 404) {
+      handleNotFoundError()
+    } else if (error.statusCode === 422) {
+      handleValidationError(error.data)
+    } else if (error.statusCode >= 500) {
+      handleServerError()
+    } else {
+      handleGenericError(error)
     }
   }
 

@@ -78,8 +78,9 @@ const authSuccessful = () => {
   appStore.setRememberPath({ name: loggedInHomePath.value })
 }
 
-const authFailure = (error: any) => {
-  if (error?.response?.status === 404) {
+const authFailure = (error: unknown) => {
+  // API はユーザー不在・パスワード不一致のどちらも 404 を返す
+  if (error instanceof ApiError && error.statusCode === 404) {
     const msg = 'ユーザーが見つかりません😢'
     console.log(msg, 'error')
     return toastStore.showError(msg, 8000)
