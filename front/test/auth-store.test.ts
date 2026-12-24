@@ -33,3 +33,37 @@ describe('useAuthStore().login', () => {
     )
   })
 })
+
+// #1386 の回帰テスト: 同時に呼ばれた refresh は 1 回だけ送る
+describe('useAuthStore().refreshToken', () => {
+  const post = vi.fn()
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    post.mockReset()
+    vi.stubGlobal('useApi', () => ({ post }))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('実行中の refresh があれば同じ Promise を返す', async () => {
+    post.mockResolvedValue({ token: '', expires: 1, user: null })
+    const store = useAuthStore()
+
+    await Promise.all([store.refreshToken(), store.refreshToken()])
+
+    expect(post).toHaveBeenCalledTimes(1)
+  })
+
+  it('完了後の呼び出しでは新しく refresh を送る', async () => {
+    post.mockResolvedValue({ token: '', expires: 1, user: null })
+    const store = useAuthStore()
+
+    await store.refreshToken()
+    await store.refreshToken()
+
+    expect(post).toHaveBeenCalledTimes(2)
+  })
+})

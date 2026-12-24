@@ -22,6 +22,9 @@ type ApiRequestOptions = FetchOptions & {
 }
 type ApiRequestBody = Record<string, unknown> | BodyInit | null | undefined
 
+// リフレッシュトークン Cookie で認証するエンドポイント（401 時の refresh 対象外）
+const AUTH_TOKEN_PATH = '/api/v1/auth_token'
+
 /**
  * $fetchベースのHTTPクライアントコンポーザブル
  * 認証ヘッダーの自動付与、エラーハンドリングを含む
@@ -85,12 +88,9 @@ export const useApi = () => {
           console.error('[API Error]', request, error)
         }
 
-        // 401エラー（認証エラー）の処理
-        if (response.status === 401) {
-          handleUnauthorizedError()
-        }
+        // 401エラーは refresh と再試行を待てる request() で処理する
         // 呼び出し側がトーストを出す場合は共通トーストを出さない
-        else if (!suppressErrorToast) {
+        if (response.status !== 401 && !suppressErrorToast) {
           showErrorToast(error)
         }
 
@@ -111,19 +111,35 @@ export const useApi = () => {
   }
 
   /**
-   * 401エラー（認証エラー）の処理
+   * リクエストを送り、401 なら 1 回だけ refresh して再試行する
+   * refresh に失敗したらログインページへ遷移し、元のエラーを投げる（認証状態は refreshToken がクリアする）
    */
-  const handleUnauthorizedError = async () => {
-    // トークンリフレッシュを試行
-    const refreshed = await authStore.checkAndRefreshToken()
-
-    if (!refreshed) {
-      // リフレッシュに失敗した場合は認証状態をクリアしてログインページにリダイレクト
-      authStore.resetAuth()
-      toastStore.showError(
-        '認証の有効期限が切れました。再度ログインしてください。'
-      )
-      await navigateTo('/login')
+  const request = async <T = unknown>(
+    url: string,
+    options: ApiRequestOptions = {}
+  ): Promise<T> => {
+    const fetchOptions = createFetchOptions(options)
+    try {
+      return await $fetch<T>(url, fetchOptions)
+    } catch (error) {
+      // ログイン・refresh・ログアウトの 401 で refresh すると、refresh の 401 が refresh を呼ぶ連鎖になる
+      if (
+        (error as ApiError).statusCode !== 401 ||
+        url.startsWith(AUTH_TOKEN_PATH)
+      ) {
+        throw error
+      }
+      try {
+        await authStore.refreshToken()
+      } catch {
+        toastStore.showError(
+          '認証の有効期限が切れました。再度ログインしてください。'
+        )
+        await navigateTo('/login')
+        throw error
+      }
+      // 再試行の Authorization は onRequest が refresh 後のトークンで付け直す
+      return await $fetch<T>(url, fetchOptions)
     }
   }
 
@@ -202,11 +218,10 @@ export const useApi = () => {
     url: string,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'GET' as const,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -221,12 +236,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'POST' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -241,12 +255,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'PUT' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -261,12 +274,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'PATCH' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -279,25 +291,10 @@ export const useApi = () => {
     url: string,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'DELETE' as const,
     })
-    return await $fetch<T>(url, fetchOptions)
-  }
-
-  /**
-   * カスタムfetchリクエスト
-   * @param url リクエストURL
-   * @param options fetchオプション
-   * @returns レスポンスデータ
-   */
-  const fetch = async <T = unknown>(
-    url: string,
-    options: ApiRequestOptions = {}
-  ): Promise<T> => {
-    const fetchOptions = createFetchOptions(options)
-    return await $fetch<T>(url, fetchOptions)
   }
 
   return {
@@ -307,7 +304,8 @@ export const useApi = () => {
     put,
     patch,
     delete: del,
-    fetch,
+    // カスタムfetchリクエスト
+    fetch: request,
 
     // ユーティリティ
     createFetchOptions,
