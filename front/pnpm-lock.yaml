@@ -193,7 +193,7 @@ importers:
         version: 11.5.2
       '@intlify/shared':
         specifier: ^11.4.20
-        version: 11.5.2
+        version: 11.5.3
       '@mdi/font':
         specifier: ^7.4.47
         version: 7.4.47
@@ -711,6 +711,10 @@ packages:
 
   '@intlify/shared@11.5.2':
     resolution: {integrity: sha512-0j6RSCiZKHRX2x3ZOgisAsqPHt1SRpo83qSQcNpWB/F4Sl5qAj9GHzwmgV1/xFEgtmPziNxutHpsndK1ktL/gw==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.5.3':
+    resolution: {integrity: sha512-SrbscWWaJmviEOh1jl9o3OruOPp8ywg5RlYOghN4bgliZuvNj88HFYFXgLPe3XcIU5C52fqFE86uAi8X6GwfIg==}
     engines: {node: '>= 22'}
 
   '@intlify/unplugin-vue-i18n@11.2.9':
@@ -4480,6 +4484,8 @@ snapshots:
 
   '@intlify/shared@11.5.2': {}
 
+  '@intlify/shared@11.5.3': {}
+
   '@intlify/unplugin-vue-i18n@11.2.9(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.0))(vue-i18n@11.4.29(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
     dependencies:
       '@intlify/bundle-utils': 11.2.9(vue-i18n@11.4.29(vue@3.5.48(typescript@5.9.3)))
@@ -4937,7 +4943,7 @@ snapshots:
       '@intlify/core': 11.4.29
       '@intlify/h3': 1.0.0
       '@intlify/message-compiler': 11.4.27
-      '@intlify/shared': 11.5.2
+      '@intlify/shared': 11.5.3
       '@intlify/unplugin-vue-i18n': 11.2.9(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.0))(vue-i18n@11.4.29(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))
       '@intlify/utils': 0.14.1
       '@miyaneee/rollup-plugin-json5': 1.2.0(rollup@4.68.8)
