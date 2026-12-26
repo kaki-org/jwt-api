@@ -39,8 +39,9 @@ module UserAuthenticateService
   end
 
   # 認証エラー
+  # アクセストークンが無効でもリフレッシュトークンは有効な場合があるため、Cookieは削除しない
+  # (フロントは401を受けるとrefreshしてから再試行する)
   def unauthorized_user
-    cookies.delete(UserAuth.session_key)
     head(:unauthorized)
   end
 end

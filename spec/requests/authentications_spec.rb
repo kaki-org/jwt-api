@@ -42,9 +42,14 @@ RSpec.describe "Authentications" do
           expect(response.body).not_to be_present
         end
 
-        it "有効期限切れはセッションキーがないか" do
+        it "有効期限切れでもセッションキーは残り、refreshして再試行できるか" do
           projects_api(access_token)
-          expect(cookies[session_key]).to be_blank
+          expect(cookies[session_key]).not_to be_blank
+
+          refresh_api
+          expect(response).to have_http_status(:ok)
+          projects_api(res_body[access_token_key])
+          expect(response).to have_http_status(:ok)
         end
       end
 
