@@ -59,9 +59,13 @@ module Api
       # emailとpasswordが一致するアクティブなユーザーを返す
       # authenticate_byはユーザーが居ない場合もパスワードをハッシュ化し、応答時間から登録の有無を推測されるのを防ぐ
       def login_user
-        @_login_user ||= User.authenticate_by(
-          email: auth_params[:email].to_s, activated: true, password: auth_params[:password].to_s
-        )
+        @_login_user ||= begin
+          email, password = auth_params.values_at(:email, :password).map(&:to_s)
+          # NUL文字はbcryptとPostgreSQLが例外にするため、一致しない資格情報として扱う
+          unless [email, password].any? { |value| value.include?("\0") }
+            User.authenticate_by(email:, activated: true, password:)
+          end
+        end
       end
 
       # ログインユーザーが居ない、もしくはpasswordが一致しない場合404を返す
@@ -103,7 +107,7 @@ module Api
       end
 
       def auth_params
-        params.require(:auth).permit(:email, :password)
+        params.expect(auth: [:email, :password])
       end
     end
   end
