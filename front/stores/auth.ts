@@ -31,6 +31,8 @@ interface LoginResponse {
   user: User
 }
 
+let refreshPromise: Promise<LoginResponse> | null = null
+
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     token: null,
@@ -108,9 +110,12 @@ export const useAuthStore = defineStore('auth', {
     async login(credentials: { email: string; password: string }) {
       const { post } = useApi()
       // API は { auth: { email, password } } の形を要求する (apidoc/openapi.yaml の AuthRequest)
-      const response = await post<LoginResponse>('/api/v1/auth_token', {
-        auth: credentials,
-      })
+      // 失敗時のトーストは呼び出し側 (pages/login.vue, composables/useAuth.ts) が出す
+      const response = await post<LoginResponse>(
+        '/api/v1/auth_token',
+        { auth: credentials },
+        { suppressErrorToast: true }
+      )
       this.setAuth(response)
       return response
     },
@@ -152,17 +157,25 @@ export const useAuthStore = defineStore('auth', {
     },
 
     // トークンリフレッシュ処理
-    async refreshToken() {
-      try {
-        const { post } = useApi()
-        const response = await post<LoginResponse>('/api/v1/auth_token/refresh')
-        this.setAuth(response)
-        return response
-      } catch (error) {
-        // リフレッシュに失敗した場合は認証状態をクリア
-        this.resetAuth()
-        throw error
-      }
+    // リフレッシュトークンは発行のたびに旧トークンが無効になるため、同時に呼ばれても 1 回だけ送る
+    refreshToken() {
+      refreshPromise ??= (async () => {
+        try {
+          const { post } = useApi()
+          const response = await post<LoginResponse>(
+            '/api/v1/auth_token/refresh'
+          )
+          this.setAuth(response)
+          return response
+        } catch (error) {
+          // リフレッシュに失敗した場合は認証状態をクリア
+          this.resetAuth()
+          throw error
+        }
+      })().finally(() => {
+        refreshPromise = null
+      })
+      return refreshPromise
     },
 
     // 自動リフレッシュの確認と実行

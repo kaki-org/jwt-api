@@ -22,10 +22,3 @@ export interface Project {
   updated_at?: string
   [key: string]: any // インデックスシグネチャを追加
 }
-
-// APIエラーレスポンスの型定義
-export interface ApiError {
-  message: string
-  status?: number
-  statusText?: string
-}

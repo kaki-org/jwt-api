@@ -1,13 +1,29 @@
 import type { $Fetch } from 'nitropack'
 
-interface ApiError {
-  statusCode: number
-  statusMessage: string
-  data?: unknown
+/**
+ * useApi が API のエラーレスポンス時に throw するエラー。
+ * 呼び出し側は `error instanceof ApiError` で絞り込み、statusCode で判定する。
+ */
+export class ApiError extends Error {
+  constructor(
+    readonly statusCode: number,
+    readonly statusMessage: string,
+    readonly data?: unknown
+  ) {
+    super(`API Error ${statusCode}: ${statusMessage}`)
+    this.name = 'ApiError'
+  }
 }
 
-type ApiRequestOptions = Parameters<$Fetch>[1]
+type FetchOptions = Parameters<$Fetch>[1]
+type ApiRequestOptions = FetchOptions & {
+  /** true にすると 401 以外のエラートーストを出さない (呼び出し側で表示する場合に使う) */
+  suppressErrorToast?: boolean
+}
 type ApiRequestBody = Record<string, unknown> | BodyInit | null | undefined
+
+// リフレッシュトークン Cookie で認証するエンドポイント（401 時の refresh 対象外）
+const AUTH_TOKEN_PATH = '/api/v1/auth_token'
 
 /**
  * $fetchベースのHTTPクライアントコンポーザブル
@@ -26,10 +42,11 @@ export const useApi = () => {
    * @param options カスタムオプション
    * @returns マージされたfetchオプション
    */
-  const createFetchOptions = (
-    options: ApiRequestOptions = {}
-  ): ApiRequestOptions => {
-    const defaultOptions: ApiRequestOptions = {
+  const createFetchOptions = ({
+    suppressErrorToast = false,
+    ...options
+  }: ApiRequestOptions = {}): FetchOptions => {
+    const defaultOptions: FetchOptions = {
       baseURL,
       headers: {
         'Content-Type': 'application/json',
@@ -60,40 +77,21 @@ export const useApi = () => {
       },
       // エラーハンドリング
       onResponseError({ request, response }) {
-        const error: ApiError = {
-          statusCode: response.status,
-          statusMessage: response.statusText,
-          data: response._data,
-        }
+        const error = new ApiError(
+          response.status,
+          response.statusText,
+          response._data
+        )
 
         // 開発環境でのエラーログ
         if (import.meta.dev) {
           console.error('[API Error]', request, error)
         }
 
-        // 401エラー（認証エラー）の処理
-        if (response.status === 401) {
-          handleUnauthorizedError()
-        }
-        // 403エラー（認可エラー）の処理
-        else if (response.status === 403) {
-          handleForbiddenError()
-        }
-        // 404エラー（リソースが見つからない）の処理
-        else if (response.status === 404) {
-          handleNotFoundError()
-        }
-        // 422エラー（バリデーションエラー）の処理
-        else if (response.status === 422) {
-          handleValidationError(error.data)
-        }
-        // 500エラー（サーバーエラー）の処理
-        else if (response.status >= 500) {
-          handleServerError()
-        }
-        // その他のエラー
-        else {
-          handleGenericError(error)
+        // 401エラーは refresh と再試行を待てる request() で処理する
+        // 呼び出し側がトーストを出す場合は共通トーストを出さない
+        if (response.status !== 401 && !suppressErrorToast) {
+          showErrorToast(error)
         }
 
         // エラーを再スローして呼び出し元で処理できるようにする
@@ -113,19 +111,53 @@ export const useApi = () => {
   }
 
   /**
-   * 401エラー（認証エラー）の処理
+   * リクエストを送り、401 なら 1 回だけ refresh して再試行する
+   * refresh に失敗したらログインページへ遷移し、元のエラーを投げる（認証状態は refreshToken がクリアする）
    */
-  const handleUnauthorizedError = async () => {
-    // トークンリフレッシュを試行
-    const refreshed = await authStore.checkAndRefreshToken()
+  const request = async <T = unknown>(
+    url: string,
+    options: ApiRequestOptions = {}
+  ): Promise<T> => {
+    const fetchOptions = createFetchOptions(options)
+    try {
+      return await $fetch<T>(url, fetchOptions)
+    } catch (error) {
+      // ログイン・refresh・ログアウトの 401 で refresh すると、refresh の 401 が refresh を呼ぶ連鎖になる
+      if (
+        (error as ApiError).statusCode !== 401 ||
+        url.startsWith(AUTH_TOKEN_PATH)
+      ) {
+        throw error
+      }
+      try {
+        await authStore.refreshToken()
+      } catch {
+        toastStore.showError(
+          '認証の有効期限が切れました。再度ログインしてください。'
+        )
+        await navigateTo('/login')
+        throw error
+      }
+      // 再試行の Authorization は onRequest が refresh 後のトークンで付け直す
+      return await $fetch<T>(url, fetchOptions)
+    }
+  }
 
-    if (!refreshed) {
-      // リフレッシュに失敗した場合は認証状態をクリアしてログインページにリダイレクト
-      authStore.resetAuth()
-      toastStore.showError(
-        '認証の有効期限が切れました。再度ログインしてください。'
-      )
-      await navigateTo('/login')
+  /**
+   * 401 以外のエラーをステータスに応じたトーストで通知する
+   * @param error エラー情報
+   */
+  const showErrorToast = (error: ApiError) => {
+    if (error.statusCode === 403) {
+      handleForbiddenError()
+    } else if (error.statusCode === 404) {
+      handleNotFoundError()
+    } else if (error.statusCode === 422) {
+      handleValidationError(error.data)
+    } else if (error.statusCode >= 500) {
+      handleServerError()
+    } else {
+      handleGenericError(error)
     }
   }
 
@@ -186,11 +218,10 @@ export const useApi = () => {
     url: string,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'GET' as const,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -205,12 +236,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'POST' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -225,12 +255,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'PUT' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -245,12 +274,11 @@ export const useApi = () => {
     body?: ApiRequestBody,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'PATCH' as const,
       body,
     })
-    return await $fetch<T>(url, fetchOptions)
   }
 
   /**
@@ -263,25 +291,10 @@ export const useApi = () => {
     url: string,
     options: ApiRequestOptions = {}
   ): Promise<T> => {
-    const fetchOptions = createFetchOptions({
+    return await request<T>(url, {
       ...options,
       method: 'DELETE' as const,
     })
-    return await $fetch<T>(url, fetchOptions)
-  }
-
-  /**
-   * カスタムfetchリクエスト
-   * @param url リクエストURL
-   * @param options fetchオプション
-   * @returns レスポンスデータ
-   */
-  const fetch = async <T = unknown>(
-    url: string,
-    options: ApiRequestOptions = {}
-  ): Promise<T> => {
-    const fetchOptions = createFetchOptions(options)
-    return await $fetch<T>(url, fetchOptions)
   }
 
   return {
@@ -291,7 +304,8 @@ export const useApi = () => {
     put,
     patch,
     delete: del,
-    fetch,
+    // カスタムfetchリクエスト
+    fetch: request,
 
     // ユーティリティ
     createFetchOptions,

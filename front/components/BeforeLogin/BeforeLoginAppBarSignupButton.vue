@@ -5,10 +5,15 @@
     color="appblue"
     to="/signup"
   >
-    {{ $my.pageTitle('signup') }}
+    {{ pageTitle('signup') }}
   </v-btn>
 </template>
 
 <script>
-export default {}
+export default {
+  setup() {
+    const { pageTitle } = useMy()
+    return { pageTitle }
+  },
+}
 </script>
