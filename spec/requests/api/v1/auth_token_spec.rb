@@ -191,6 +191,28 @@ RSpec.describe "Api::V1::AuthTokens" do
     end
   end
 
+  describe "非アクティブ化されたユーザーのリフレッシュ" do
+    context "ログイン後に非アクティブ化された場合" do
+      before do
+        login params
+        user.update!(activated: false)
+      end
+
+      it "401が返り、クッキーが削除されること" do
+        refresh_api
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.body).not_to be_present
+        expect(cookies[session_key]).to be_blank
+      end
+
+      it "ログアウトはできること" do
+        logout
+        expect(response).to have_http_status(:ok)
+        expect(user.reload.refresh_jti).to be_nil
+      end
+    end
+  end
+
   describe "無効なリフレッシュ" do
     before do
       refresh_api

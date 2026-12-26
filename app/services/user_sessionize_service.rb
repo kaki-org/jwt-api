@@ -7,6 +7,11 @@ module UserSessionizeService
     session_user.present? || unauthorized_user
   end
 
+  # アクティブなセッションユーザーが居ればtrue、存在しない場合は401を返す
+  def sessionize_active_user
+    (session_user.present? && session_user.activated?) || unauthorized_user
+  end
+
   # セッションキー
   def session_key
     UserAuth.session_key

@@ -16,7 +16,9 @@ module Api
       # 処理前にsessionを削除する
       before_action :delete_session, only: [:create]
       # session_userを取得、存在しない場合は401を返す
-      before_action :sessionize_user, only: %i[refresh destroy]
+      before_action :sessionize_user, only: [:destroy]
+      # 新しいトークンを発行するrefreshは、アクティブなユーザーに限る
+      before_action :sessionize_active_user, only: [:refresh]
 
       # ログイン
       def create

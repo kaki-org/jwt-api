@@ -71,6 +71,12 @@ describe('useApi の onResponseError', () => {
     expect(refreshToken).not.toHaveBeenCalled()
   })
 
+  it('API が別オリジンでも Cookie を送受信できるよう credentials を付ける', () => {
+    expect(useApi().createFetchOptions()).toMatchObject({
+      credentials: 'include',
+    })
+  })
+
   it('suppressErrorToast は $fetch に渡すオプションに残さない', () => {
     const { createFetchOptions } = useApi()
 
