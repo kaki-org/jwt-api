@@ -89,7 +89,7 @@ RSpec.describe "Api::V1::AuthTokens" do
         end
 
         it "token有効期限とcookie有効期限は一致しているか" do
-          expect(refresh_token.payload["exp"]).to eq(refresh_lifetime_to_i)
+          expect(refresh_token.payload["exp"]).to eq(cookie[:expires].to_i)
         end
       end
     end

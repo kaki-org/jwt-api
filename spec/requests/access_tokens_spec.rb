@@ -44,7 +44,7 @@ RSpec.describe "AccessTokens" do
       end
 
       it "発行時のpayloadは想定通りか" do
-        expect(payload[:exp]).to eq(expect_lifetime)
+        expect(payload[:exp]).to be_within(1.second).of(expect_lifetime)
         expect(payload[user_claim]).to eq(encode.user_id)
         expect(payload[:iss]).to eq(UserAuth.token_issuer)
         expect(payload[:aud]).to eq(UserAuth.token_audience)

@@ -22,7 +22,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   update_release_draft:
-    if: github.event_name == 'push'
+    # openapi-version-bump.yml の bot が push した version 更新だけではリリースを作らない（次のリリースに含まれる）
+    if: github.event_name == 'push' && github.actor != 'kaki-org-openapi-bot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: release-drafter/release-drafter@v7
