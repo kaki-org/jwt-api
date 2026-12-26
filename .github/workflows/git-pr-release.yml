@@ -13,10 +13,10 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up Ruby
+    - name: Set up Ruby 3.3
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 4.1.0
+        ruby-version: 4.0.10
 
     - name: Set timezone to JST
       run: sudo timedatectl set-timezone Asia/Tokyo
