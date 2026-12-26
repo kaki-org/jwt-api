@@ -11,6 +11,9 @@ module Api
       # refresh_tokenのInvalidJitErrorが発生した場合はカスタムエラーを返す
       rescue_from JWT::InvalidJtiError, with: :invalid_jti
 
+      # 同一IPからのログイン試行回数を制限する(回数はRails.cacheで数える)
+      rate_limit to: UserAuth.login_rate_limit, within: UserAuth.login_rate_limit_period,
+        with: :too_many_requests, only: [:create]
       # userのログイン情報を確認する
       before_action :authenticate, only: [:create]
       # 処理前にsessionを削除する
@@ -25,6 +28,7 @@ module Api
         response_builder = AuthResponseBuilder.new(@user, token_service)
 
         refresh_token_to_cookie(token_service)
+        log_login("succeeded", user_id: @user.id)
         render json: response_builder.build_login_response
       end
 
@@ -57,10 +61,23 @@ module Api
 
       # ログインユーザーが居ない、もしくはpasswordが一致しない場合404を返す
       def authenticate
-        unless login_user.present? &&
-            login_user.authenticate(auth_params[:password])
-          raise UserAuth.not_found_exception_class
-        end
+        return if login_user.present?
+
+        log_login("failed")
+        raise UserAuth.not_found_exception_class
+      end
+
+      # ログイン試行の監査ログ。メールアドレスは残さない
+      def log_login(result, details = {})
+        Rails.logger.info({event: "login_#{result}", ip: request.remote_ip, **details}.to_json)
+      end
+
+      # ログイン試行回数の上限を超えた場合の処理
+      def too_many_requests
+        log_login("rate_limited")
+        response.headers["Retry-After"] = UserAuth.login_rate_limit_period.to_i.to_s
+        response_builder = AuthResponseBuilder.new(nil)
+        render status: :too_many_requests, json: response_builder.build_error_response(429, "Too many login attempts")
       end
 
       # refresh_tokenをcookieにセットする

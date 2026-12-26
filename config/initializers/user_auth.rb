@@ -11,6 +11,12 @@ module UserAuth
   mattr_accessor :refresh_token_lifetime
   self.refresh_token_lifetime = 1.day
 
+  # ログイン試行の上限(同一IPからの回数 / 期間)
+  mattr_accessor :login_rate_limit
+  self.login_rate_limit = 5
+  mattr_accessor :login_rate_limit_period
+  self.login_rate_limit_period = 1.minute
+
   # cookieからrefresh tokenを取得する際のキー
   mattr_accessor :session_key
   self.session_key = :refresh_token
