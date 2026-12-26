@@ -128,6 +128,30 @@ RSpec.describe "Api::V1::AuthTokens" do
       end
     end
 
+    context "NUL文字を含む場合" do
+      it "登録のあるメールアドレスのパスワードに含まれても404が返される" do
+        login({auth: {email: user.email, password: "pass\0word"}})
+        response_check_of_invalid_request 404
+      end
+
+      it "登録の無いメールアドレスのパスワードに含まれても404が返される" do
+        login({auth: {email: "nobody@example.com", password: "pass\0word"}})
+        response_check_of_invalid_request 404
+      end
+
+      it "メールアドレスに含まれても404が返される" do
+        login({auth: {email: "a\0#{user.email}", password: pass}})
+        response_check_of_invalid_request 404
+      end
+    end
+
+    context "authがハッシュでない場合" do
+      it "400が返される" do
+        login({auth: "invalid"})
+        expect(response).to have_http_status(:bad_request)
+      end
+    end
+
     context "アクティブユーザでない場合" do
       let(:inactive_user) { User.create(name: "a", email: "a@a.a", password: pass) }
       let(:invalid_params) { {auth: {email: inactive_user.email, password: pass}} }
