@@ -111,6 +111,23 @@ RSpec.describe "Api::V1::AuthTokens" do
       end
     end
 
+    context "登録の無いメールアドレスの場合" do
+      let(:invalid_params) { {auth: {email: "nobody@example.com", password: pass}} }
+
+      it "登録がある場合と同じくbcryptを計算してから404を返す" do
+        expect(BCrypt::Password).to receive(:create).at_least(:once).and_call_original
+        login invalid_params
+        response_check_of_invalid_request 404
+      end
+    end
+
+    context "パスワードが空の場合" do
+      it "404が返される" do
+        login({auth: {email: user.email, password: ""}})
+        response_check_of_invalid_request 404
+      end
+    end
+
     context "アクティブユーザでない場合" do
       let(:inactive_user) { User.create(name: "a", email: "a@a.a", password: pass) }
       let(:invalid_params) { {auth: {email: inactive_user.email, password: pass}} }

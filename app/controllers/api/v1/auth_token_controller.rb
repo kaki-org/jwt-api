@@ -54,9 +54,12 @@ module Api
 
       private
 
-      # params[:email]からアクティブなユーザーを返す
+      # emailとpasswordが一致するアクティブなユーザーを返す
+      # authenticate_byはユーザーが居ない場合もパスワードをハッシュ化し、応答時間から登録の有無を推測されるのを防ぐ
       def login_user
-        @_login_user ||= User.find_by_activated(auth_params[:email])
+        @_login_user ||= User.authenticate_by(
+          email: auth_params[:email].to_s, activated: true, password: auth_params[:password].to_s
+        )
       end
 
       # ログインユーザーが居ない、もしくはpasswordが一致しない場合404を返す
