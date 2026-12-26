@@ -7,9 +7,10 @@ module BootSettings
 
   # CORSで許可するorigin
   # スキームの無い値を渡すとrack-corsは全スキームを許可するため、必ずスキーム付きにする
+  # 空文字は「許可するoriginなし」とみなし、未設定時の既定値を使わない
   def cors_origin(api_domain, production: Rails.env.production?)
-    api_domain = api_domain.presence || "localhost:3000"
-    return api_domain if api_domain.include?("://")
+    api_domain ||= "localhost:3000"
+    return api_domain if api_domain.empty? || api_domain.include?("://")
 
     "#{production ? "https" : "http"}://#{api_domain}"
   end

@@ -23,7 +23,12 @@ RSpec.describe BootSettings do
     context "未設定の場合" do
       it "localhost:3000を使う" do
         expect(described_class.cors_origin(nil, production: false)).to eq("http://localhost:3000")
-        expect(described_class.cors_origin("", production: false)).to eq("http://localhost:3000")
+      end
+    end
+
+    context "空文字の場合" do
+      it "localhostを補わず空文字のまま返す" do
+        expect(described_class.cors_origin("", production: true)).to eq("")
       end
     end
   end
