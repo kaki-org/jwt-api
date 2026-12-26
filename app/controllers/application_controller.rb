@@ -28,13 +28,16 @@ class ApplicationController < ActionController::API
   end
 
   # リダイレクト条件に一致した場合はtrueを返す
+  # BASE_URL自体がherokuapp.comの場合は、同じURLへの転送を繰り返すため対象外にする
   def redirect?
     redirect_domain = "herokuapp.com"
-    Rails.env.production? && ENV.fetch("BASE_URL", nil) && request.host.include?(redirect_domain)
+    base_url = ENV["BASE_URL"]
+    Rails.env.production? && base_url.present? && request.host.include?(redirect_domain) &&
+      URI.parse(base_url).host != request.host
   end
 
-  # 301リダイレクトを行う
+  # 301リダイレクトを行う(転送先は環境変数で固定のため、別ホストへの転送を許可する)
   def moved_permanently
-    redirect_to "#{ENV.fetch("BASE_URL", nil)}#{request.path}", status: 301
+    redirect_to "#{ENV["BASE_URL"]}#{request.path}", status: 301, allow_other_host: true
   end
 end

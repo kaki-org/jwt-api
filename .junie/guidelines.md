@@ -20,7 +20,7 @@
    WORKDIR=app
    API_PORT=33000
    FRONT_PORT=3000
-   API_DOMAIN=localhost:3000
+   API_DOMAIN=http://localhost:3000
 
    # db
    POSTGRES_PASSWORD=password

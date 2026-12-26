@@ -38,7 +38,7 @@ teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % cat .env
 WORKDIR=app
 API_PORT=33000
 FRONT_PORT=3000
-API_DOMAIN=localhost:3000
+API_DOMAIN=http://localhost:3000
 
 # db
 POSTGRES_PASSWORD=password
@@ -62,8 +62,8 @@ Rails はホストで実行し、DB だけをコンテナで動かす。Rails �
 | `PGSQL_HOST` | `localhost` | DB コンテナへの接続先（未設定だと `db` になり接続できない） |
 | `PGSQL_PORT` | `25432` | DB コンテナの公開ポート |
 | `POSTGRES_PASSWORD` | `.env` と同じ値 | DB のパスワード |
-| `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる |
-| `API_DOMAIN` | `localhost:3000` | フロントエンドのドメイン |
+| `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる。production では必須で、未設定だと起動しない |
+| `API_DOMAIN` | `http://localhost:3000` | CORS で許可するフロントエンドの origin。スキームを省くと production は `https`、それ以外は `http` とみなす |
 | `SECRET_KEY_BASE` | 任意の値 | Rails の秘密鍵 |
 
 ```sh
@@ -367,6 +367,8 @@ curl -X POST http://localhost:3000/api/v1/auth_token \
 ```
 
 ### SameSite 属性の設定
+
+未設定の場合は `lax` になる。フロントと API のサイトが異なる構成（例: 別々の `*.herokuapp.com`）では、Cookie が送られるように `none` を設定する。
 
 ```sh
 teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set COOKIES_SAME_SITE=none

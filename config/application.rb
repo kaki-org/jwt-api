@@ -17,7 +17,7 @@ module App
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[assets tasks boot_settings.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -47,6 +47,7 @@ module App
     config.middleware.use ActionDispatch::Cookies
 
     # Cookieのsamesite属性を変更する(Rails v6.1〜, :strict, :lax, :none)
-    config.action_dispatch.cookies_same_site_protection = ENV["COOKIES_SAME_SITE"].to_sym if Rails.env.production?
+    # フロントとAPIのサイトが異なる構成では、COOKIES_SAME_SITE=noneの設定が必要
+    config.action_dispatch.cookies_same_site_protection = (ENV["COOKIES_SAME_SITE"].presence || "lax").to_sym if Rails.env.production?
   end
 end

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require Rails.root.join("lib/boot_settings")
+
 # ユーザ認証モジュール
 module UserAuth
   # access tokenの有効期限
@@ -27,11 +29,11 @@ module UserAuth
 
   # JWTの発行者を識別する文字列(認可サーバーURL)
   mattr_accessor :token_issuer
-  self.token_issuer = ENV.fetch("BASE_URL", nil)
+  self.token_issuer = BootSettings.jwt_base_url(ENV["BASE_URL"])
 
   # JWTの受信者を識別する文字列(保護リソースURL)
   mattr_accessor :token_audience
-  self.token_audience = ENV.fetch("BASE_URL", nil)
+  self.token_audience = BootSettings.jwt_base_url(ENV["BASE_URL"])
 
   # JWTの署名アルゴリズム
   mattr_accessor :token_signature_algorithm
