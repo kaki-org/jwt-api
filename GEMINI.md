@@ -10,7 +10,7 @@
 ## 2. 技術スタック (Tech Stack)
 ※各バージョンの最新情報は `.ruby-version` / `Gemfile` / `front/package.json` を一次ソースとして参照してください。
 
-- **バックエンド**: Ruby 4.0.0 / Rails 8.1 (APIモード)
+- **バックエンド**: Ruby 4.1.0 / Rails 8.1 (APIモード)
 - **フロントエンド**: Nuxt 4 / Vue 3.5 / TypeScript 5 / Vuetify ^4.0.0 / Pinia ^3.0
 - **認証**: カスタムJWT認証（Access Token / Refresh Token）
 - **インフラ**: Docker / Docker Compose
