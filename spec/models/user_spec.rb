@@ -264,6 +264,15 @@ RSpec.describe User do
         expect { other.remember("duplicated_jti") }.to raise_error(ActiveRecord::RecordNotUnique)
       end
 
+      it "既存データが検証ルールを満たさなくてもremember/forgetできる" do
+        activated_user.name = ""
+        activated_user.save!(validate: false)
+
+        expect { activated_user.remember("new_jti") }.to change { activated_user.reload.refresh_jti }.to("new_jti")
+        expect { activated_user.forget }.to change { activated_user.reload.token_version }.by(1)
+        expect(activated_user.refresh_jti).to be_nil
+      end
+
       it "refresh_jtiがnilのユーザーは複数存在できる" do
         described_class.create!(name: "nil-jti-1", email: "nil-jti-1@example.com", password: "password")
         expect do

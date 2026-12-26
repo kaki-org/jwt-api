@@ -111,6 +111,23 @@ RSpec.describe "Api::V1::AuthTokens" do
       end
     end
 
+    context "登録の無いメールアドレスの場合" do
+      let(:invalid_params) { {auth: {email: "nobody@example.com", password: pass}} }
+
+      it "登録がある場合と同じくbcryptを計算してから404を返す" do
+        expect(BCrypt::Password).to receive(:create).at_least(:once).and_call_original
+        login invalid_params
+        response_check_of_invalid_request 404
+      end
+    end
+
+    context "パスワードが空の場合" do
+      it "404が返される" do
+        login({auth: {email: user.email, password: ""}})
+        response_check_of_invalid_request 404
+      end
+    end
+
     context "アクティブユーザでない場合" do
       let(:inactive_user) { User.create(name: "a", email: "a@a.a", password: pass) }
       let(:invalid_params) { {auth: {email: inactive_user.email, password: pass}} }
@@ -133,6 +150,48 @@ RSpec.describe "Api::V1::AuthTokens" do
         user.reload
         expect(user.refresh_jti).to be_nil
         expect(res_body["error"]).to eq("Forbidden")
+      end
+    end
+  end
+
+  describe "ログイン試行回数の制限" do
+    # テスト環境のcache_storeはnull_storeで回数を数えないため、数えた結果を差し替える
+    context "上限回数以内の場合" do
+      before do
+        allow(Rails.cache).to receive(:increment).and_return(UserAuth.login_rate_limit)
+        login params
+      end
+
+      it "ログインできる" do
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "上限回数を超えた場合" do
+      before do
+        allow(Rails.cache).to receive(:increment).and_return(UserAuth.login_rate_limit + 1)
+        login params
+      end
+
+      it "429が返り、正しいパスワードでもログインできない" do
+        expect(response).to have_http_status(:too_many_requests)
+        expect(response.headers["Retry-After"]).to eq("60")
+        expect(res_body["error"]).to eq("Too many login attempts")
+        expect(cookies[session_key]).to be_blank
+      end
+    end
+
+    context "ログインの結果を記録する場合" do
+      it "メールアドレスを含めずに成功と失敗を記録する" do
+        logs = []
+        allow(Rails.logger).to receive(:info) { |message = nil, &block| logs << (message || block&.call).to_s }
+
+        login params
+        login({auth: {email: user.email, password: "invalid"}})
+
+        events = logs.grep(/"event":"login_/)
+        expect(events).to include(/login_succeeded.*"user_id":#{user.id}/, /login_failed/)
+        expect(events.join).not_to include(user.email)
       end
     end
   end
@@ -187,6 +246,28 @@ RSpec.describe "Api::V1::AuthTokens" do
         it "user.refresh_jtiは最新のjtiと一致しているか" do
           expect(payload["jti"]).to eq @new_user_jti
         end
+      end
+    end
+  end
+
+  describe "非アクティブ化されたユーザーのリフレッシュ" do
+    context "ログイン後に非アクティブ化された場合" do
+      before do
+        login params
+        user.update!(activated: false)
+      end
+
+      it "401が返り、クッキーが削除されること" do
+        refresh_api
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.body).not_to be_present
+        expect(cookies[session_key]).to be_blank
+      end
+
+      it "ログアウトはできること" do
+        logout
+        expect(response).to have_http_status(:ok)
+        expect(user.reload.refresh_jti).to be_nil
       end
     end
   end
