@@ -3,13 +3,15 @@ name: "z Slack Notify"
 on:
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   notify:
     name: Slack Notify
     runs-on: ubuntu-latest
     steps:
       - name: Slack Notify
-        uses: slackapi/slack-github-action@v4.1.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           channel-id: "C04NTKALV63"
           payload: |
