@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require Rails.root.join("lib/boot_settings")
+
 # Be sure to restart your server when you modify this file.
 
 # Avoid CORS issues when API is called from the frontend app.
@@ -7,17 +9,9 @@
 
 # Read more: https://github.com/cyu/rack-cors
 
-# スキームの無い値を渡すとrack-corsは全スキームを許可するため、必ずスキーム付きのoriginにする
-api_domain = ENV["API_DOMAIN"].presence || "localhost:3000"
-cors_origin = if api_domain.include?("://")
-  api_domain
-else
-  "#{Rails.env.production? ? "https" : "http"}://#{api_domain}"
-end
-
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins cors_origin
+    origins BootSettings.cors_origin(ENV["API_DOMAIN"])
 
     resource "*",
       headers: :any,
