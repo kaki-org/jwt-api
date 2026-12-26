@@ -1,11 +1,11 @@
 name: API Doc
 
 # apidoc/ の OpenAPI 仕様書を Spectral で lint し、
-# develop への push で Scalar API Reference を GitHub Pages へ公開する。
+# main への push で Scalar API Reference を GitHub Pages へ公開する。
 on:
   push:
     branches:
-      - develop
+      - main
     paths:
       - apidoc/**
       - .github/workflows/apidoc.yml
@@ -23,8 +23,7 @@ permissions:
 # 同一ブランチの実行をまとめる。Pages デプロイの取りこぼしを防ぐため
 # push 時は cancel-in-progress を無効化する。
 # event_name をグループに含め、PR run が push（deploy）run を
-# キャンセルしないようにする。git-pr-release の develop→master PR は
-# head.ref=develop となり push と同一グループに衝突するため、これで分離する。
+# キャンセルしないようにする。
 concurrency:
   group: jwt-api-apidoc-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -57,10 +56,10 @@ jobs:
       - name: Spectral lint
         run: npm run lint
 
-  # develop への push のみ build → deploy を行う。
+  # main への push のみ build → deploy を行う。
   build:
     needs: lint
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,7 +94,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

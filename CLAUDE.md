@@ -14,4 +14,5 @@ JWT認証のサンプルアプリ。Rails 8.1 APIモード (リポジトリル�
 ## セットアップ・CI
 
 - docker compose up -d db → bin/setup → bin/rails db:migrate:reset db:seed で DB作成・マイグレーション・シード投入まで行う。
+- ブランチは main のみ。PR は main ベースで作り、マージごとに Release Drafter がリリースを公開する。
 - PRごとに standardrb + RSpec が走る (SimpleCov→Codecov)。デプロイは Heroku (heroku.yml)。
