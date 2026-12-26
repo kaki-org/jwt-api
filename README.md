@@ -368,6 +368,8 @@ curl -X POST http://localhost:3000/api/v1/auth_token \
 
 ### SameSite 属性の設定
 
+未設定の場合は `lax` になる。フロントと API のサイトが異なる構成（例: 別々の `*.herokuapp.com`）では、Cookie が送られるように `none` を設定する。
+
 ```sh
 teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set COOKIES_SAME_SITE=none
 Setting COOKIES_SAME_SITE and restarting ⬢ jwt-v1-api... done, v18
