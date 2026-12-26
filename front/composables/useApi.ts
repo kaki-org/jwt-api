@@ -48,6 +48,8 @@ export const useApi = () => {
   }: ApiRequestOptions = {}): FetchOptions => {
     const defaultOptions: FetchOptions = {
       baseURL,
+      // API が別オリジンでもリフレッシュトークンの Cookie を送受信する
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
