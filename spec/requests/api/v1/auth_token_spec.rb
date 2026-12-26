@@ -146,8 +146,9 @@ RSpec.describe "Api::V1::AuthTokens" do
     end
 
     context "authがハッシュでない場合" do
-      it "400になる例外が発生する" do
-        expect { login({auth: "invalid"}) }.to raise_error(ActionController::ParameterMissing)
+      it "400が返される" do
+        login({auth: "invalid"})
+        expect(response).to have_http_status(:bad_request)
       end
     end
 
