@@ -1,6 +1,6 @@
 name: Secret scan
 
-# プルリクエスト作成時と develop/main への push 時に秘密情報をスキャンする。
+# プルリクエスト作成時と main への push 時に秘密情報をスキャンする。
 # 過去履歴は鍵ローテーション済み・意図的に未書換のため、履歴全体ではなく
 # 作業ツリー(`gitleaks dir`)のみを走査し新規混入のみを検出する。
 on:
@@ -8,11 +8,9 @@ on:
     types: [opened, reopened, synchronize]
   push:
     branches:
-      - develop
       - main
 
-# release PR は head が develop のため、push(develop) と pull_request の run が
-# 同じグループに落ちて相互キャンセルしていた。イベント種別で名前空間を分ける。
+# push と pull_request の run が相互キャンセルしないよう、イベント種別で名前空間を分ける。
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true

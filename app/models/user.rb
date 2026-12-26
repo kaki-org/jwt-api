@@ -58,13 +58,17 @@ class User < ApplicationRecord
   end
 
   # リフレッシュトークンのJWT IDを記憶する
+  # トークンの更新は入力値と無関係なので、remember/forgetともバリデーションを通さない
   def remember(jti)
-    update!(refresh_jti: jti)
+    self.refresh_jti = jti
+    save!(validate: false)
   end
 
   # リフレッシュトークンのJWT IDを削除し、発行済みアクセストークンを失効させる
   def forget
-    update!(refresh_jti: nil, token_version: token_version + 1)
+    self.refresh_jti = nil
+    self.token_version += 1
+    save!(validate: false)
   end
 
   # 共通のJSONレスポンス

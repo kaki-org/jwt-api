@@ -8,7 +8,7 @@
 ## 秘密情報スキャン
 
 - `.gitleaks.toml` の設定で [gitleaks](https://github.com/gitleaks/gitleaks) を運用。
-- CI（`.github/workflows/gitleaks.yml`）が PR / `develop`・`main` への push 時に
+- CI（`.github/workflows/gitleaks.yml`）が PR / `main` への push 時に
   作業ツリーを `gitleaks dir` で走査する。
 - ローカル実行例:
 

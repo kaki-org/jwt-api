@@ -1,5 +1,5 @@
-# develop 向けの PR で apidoc/openapi.yaml の差分を oasdiff で判定し、api-version:* ラベルを付ける。
-# info.version はここでは変えない。develop にマージされた後、openapi-version-bump.yml がラベルを見て上げる。
+# main 向けの PR で apidoc/openapi.yaml の差分を oasdiff で判定し、api-version:* ラベルを付ける。
+# info.version はここでは変えない。main にマージされた後、openapi-version-bump.yml がラベルを見て上げる。
 # 判定ロジックは .github/scripts/openapi-version-bump.sh、運用は apidoc/README.md を参照。
 name: openapi-version-label
 
@@ -8,7 +8,7 @@ on:
     # labeled / unlabeled は、人が api-version:* を付け替えたときにラベルとコメントを揃えるため
     types: [opened, reopened, synchronize, labeled, unlabeled]
     branches:
-      - develop
+      - main
     paths:
       - apidoc/openapi.yaml
 
@@ -45,7 +45,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # develop の最新ではなく merge-base と比べる。develop が先に進んでいると、
+      # main の最新ではなく merge-base と比べる。main が先に進んでいると、
       # 他の PR の変更まで「この PR で消えた」と見えて誤判定するため
       - name: Fetch base spec
         env:
@@ -152,7 +152,7 @@ jobs:
               echo "| 採用するラベル | なし（version は上げない） |"
             fi
             if [[ -n "$ADOPTED" ]]; then
-              echo "| 現在の version | \`${BASE_VERSION}\`（develop にマージされた後、bot がラベルに従って上げる） |"
+              echo "| 現在の version | \`${BASE_VERSION}\`（main にマージされた後、bot がラベルに従って上げる） |"
             else
               echo "| 現在の version | \`${BASE_VERSION}\` |"
             fi
