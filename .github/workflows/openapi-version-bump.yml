@@ -1,8 +1,8 @@
-# develop に apidoc/openapi.yaml の変更がマージされたら、マージ元 PR の api-version:* ラベルに従って
-# info.version を上げ、GitHub App が develop に直接 push する（Ruleset の bypass を使う）。
+# main に apidoc/openapi.yaml の変更がマージされたら、マージ元 PR の api-version:* ラベルに従って
+# info.version を上げ、GitHub App が main に直接 push する（Ruleset の bypass を使う）。
 # ラベルは openapi-version-label.yml が PR の段階で付ける。運用は apidoc/README.md を参照。
 #
-# 各実行は「最後の bot の bump 以降に develop に入った、openapi.yaml を変えるマージ」をすべて古い順に処理する。
+# 各実行は「最後の bot の bump 以降に main に入った、openapi.yaml を変えるマージ」をすべて古い順に処理する。
 # concurrency の待機枠は 1 件だけで、立て続けのマージでは待機中の実行がキャンセルされるが、
 # その分は次の実行が拾うので bump は抜け落ちない。
 name: openapi-version-bump
@@ -10,7 +10,7 @@ name: openapi-version-bump
 on:
   push:
     branches:
-      - develop
+      - main
     paths:
       - apidoc/openapi.yaml
 
@@ -47,7 +47,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
-          ref: develop
+          ref: main
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
@@ -60,7 +60,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" oasdiff
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-      # push が拒否されたら（実行中に develop が進んだら）develop の最新に戻して最初から計算し直す。
+      # push が拒否されたら（実行中に main が進んだら）main の最新に戻して最初から計算し直す。
       # rebase で bump コミットを載せ替えると、取り込んだマージが「処理済み」に見えてしまうため
       - name: Bump, commit and push
         id: bump
@@ -72,7 +72,7 @@ jobs:
           script=.github/scripts/openapi-version-bump.sh
           processed="$RUNNER_TEMP/processed.tsv"
 
-          # develop の最新（作業ツリー）を対象に、未処理のマージを古い順に適用する
+          # main の最新（作業ツリー）を対象に、未処理のマージを古い順に適用する
           bump_once() {
             local last_bump start c pr level source labels from to
             # 処理の起点: 最後の bot の bump コミット。まだ一度もなければ、このワークフローを追加したマージ
@@ -97,7 +97,7 @@ jobs:
             : > "$processed"
             for c in "${commits[@]}"; do
               pr="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${c}/pulls" \
-                --jq '[.[] | select(.merged_at != null and .base.ref == "develop")] | .[0].number // empty')"
+                --jq '[.[] | select(.merged_at != null and .base.ref == "main")] | .[0].number // empty')"
               level=""
               source="label"
               if [[ -n "$pr" ]]; then
@@ -126,8 +126,8 @@ jobs:
           git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
 
           for attempt in 1 2 3; do
-            git fetch -q origin develop
-            git reset -q --hard origin/develop
+            git fetch -q origin main
+            git reset -q --hard origin/main
             bump_once
             if [[ "$before" == "$after" ]]; then
               echo "上げるものはありません"
@@ -136,11 +136,11 @@ jobs:
             details="$(awk -F'\t' '$3 != "none" { printf "- %s -> %s（%s、判定元: %s、%s）\n", $5, $6, $3, $4, ($2 == "" ? $1 : "#" $2) }' "$processed")"
             git add "$SPEC"
             git commit -q -m "openapi.yaml の info.version を ${after} に更新" -m "$details"
-            if git push origin HEAD:develop; then
+            if git push origin HEAD:main; then
               break
             fi
             if [[ "$attempt" == 3 ]]; then
-              echo "::error::develop への push に 3 回失敗しました"
+              echo "::error::main への push に 3 回失敗しました"
               exit 1
             fi
           done
