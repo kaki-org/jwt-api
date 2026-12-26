@@ -62,7 +62,7 @@ Rails はホストで実行し、DB だけをコンテナで動かす。Rails �
 | `PGSQL_HOST` | `localhost` | DB コンテナへの接続先（未設定だと `db` になり接続できない） |
 | `PGSQL_PORT` | `25432` | DB コンテナの公開ポート |
 | `POSTGRES_PASSWORD` | `.env` と同じ値 | DB のパスワード |
-| `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる |
+| `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる。production では必須で、未設定だと起動しない |
 | `API_DOMAIN` | `localhost:3000` | フロントエンドのドメイン |
 | `SECRET_KEY_BASE` | 任意の値 | Rails の秘密鍵 |
 

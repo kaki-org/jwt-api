@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# BASE_URLが無いとJWTのiss/aud検証が無効になるため、productionでは起動させない
+if Rails.env.production? && ENV["BASE_URL"].blank?
+  raise "BASE_URL is required in production (used for JWT iss/aud verification)"
+end
+
 # ユーザ認証モジュール
 module UserAuth
   # access tokenの有効期限
