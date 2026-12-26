@@ -38,7 +38,7 @@ teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % cat .env
 WORKDIR=app
 API_PORT=33000
 FRONT_PORT=3000
-API_DOMAIN=localhost:3000
+API_DOMAIN=http://localhost:3000
 
 # db
 POSTGRES_PASSWORD=password
@@ -63,7 +63,7 @@ Rails はホストで実行し、DB だけをコンテナで動かす。Rails �
 | `PGSQL_PORT` | `25432` | DB コンテナの公開ポート |
 | `POSTGRES_PASSWORD` | `.env` と同じ値 | DB のパスワード |
 | `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる。production では必須で、未設定だと起動しない |
-| `API_DOMAIN` | `localhost:3000` | フロントエンドのドメイン |
+| `API_DOMAIN` | `http://localhost:3000` | CORS で許可するフロントエンドの origin。スキームを省くと production は `https`、それ以外は `http` とみなす |
 | `SECRET_KEY_BASE` | 任意の値 | Rails の秘密鍵 |
 
 ```sh

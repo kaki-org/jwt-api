@@ -7,9 +7,17 @@
 
 # Read more: https://github.com/cyu/rack-cors
 
+# スキームの無い値を渡すとrack-corsは全スキームを許可するため、必ずスキーム付きのoriginにする
+api_domain = ENV["API_DOMAIN"].presence || "localhost:3000"
+cors_origin = if api_domain.include?("://")
+  api_domain
+else
+  "#{Rails.env.production? ? "https" : "http"}://#{api_domain}"
+end
+
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
-    origins ENV["API_DOMAIN"] || "localhost:3000"
+    origins cors_origin
 
     resource "*",
       headers: :any,
