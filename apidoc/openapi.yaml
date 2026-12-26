@@ -72,6 +72,21 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           description: 認証失敗（資格情報不一致、または非アクティブユーザー）。ボディは空。
+        '429':
+          description: 同一 IP からのログイン試行が上限（1 分間に 5 回）を超えた。
+          headers:
+            Retry-After:
+              description: 再試行までの秒数
+              schema:
+                type: integer
+              example: 60
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 429
+                error: Too many login attempts
 
   /api/v1/auth_token/refresh:
     post:
