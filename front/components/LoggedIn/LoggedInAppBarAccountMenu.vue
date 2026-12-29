@@ -5,10 +5,10 @@
     offset-y
     max-width="200"
   >
-    <template #activator="{ on }">
+    <template #activator="{ props }">
       <v-btn
         icon
-        v-on="on"
+        v-bind="props"
       >
         <v-icon> mdi-account-circle </v-icon>
       </v-btn>
