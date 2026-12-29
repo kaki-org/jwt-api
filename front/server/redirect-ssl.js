@@ -3,7 +3,7 @@ export default (req, res, next) => {
   const { NODE_ENV, BASE_URL } = process.env
 
   // 本番環境 && BASE_URLが存在する場合
-  if (NODE_ENV === 'production' && !!BASE_URL) {
+  if (NODE_ENV === 'production' && BASE_URL) {
     const redirectDomain = /herokuapp.com/
     const reqHost = req.headers.host
     // x-forwarded-proto(Herokuヘッダー): https://devcenter.heroku.com/articles/http-routing#heroku-headers

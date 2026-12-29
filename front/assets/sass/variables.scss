@@ -43,7 +43,7 @@ $display-breakpoints: (
   'lg-and-up':
     'only screen and (min-width: #{map-get($grid-breakpoints, 'lg')})',
   'xl-and-up':
-    'only screen and (min-width: #{map-get($grid-breakpoints, 'xl')})'
+    'only screen and (min-width: #{map-get($grid-breakpoints, 'xl')})',
 );
 
 // カスタムテーマ変数（Vuetify 3.x形式）
