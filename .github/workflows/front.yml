@@ -1,6 +1,6 @@
 name: Frontend
 
-# front/ 配下の変更を含むプルリクエストで Vitest を実行する
+# front/ 配下の変更を含むプルリクエストで Vitest・Biome lint・型チェックを実行する
 on:
   pull_request:
     types: [opened, reopened, synchronize]
@@ -57,3 +57,15 @@ jobs:
       # 依存状態の検証(node_modules の再インストール)を行い CI で不安定なため。
       - name: Run Vitest
         run: pnpm exec vitest run
+
+      # Vitest が落ちても lint の結果は見られるよう、キャンセル時以外は実行する
+      - name: Biome lint
+        if: ${{ !cancelled() }}
+        run: pnpm exec biome check .
+
+      # 既存の型エラーが残っているため (front/CLAUDE.md 参照)、解消するまでは
+      # 結果を表示するだけで CI は落とさない。解消後に continue-on-error を外す。
+      - name: Type check
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: pnpm exec nuxi typecheck
