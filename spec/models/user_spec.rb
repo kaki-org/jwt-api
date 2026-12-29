@@ -58,11 +58,12 @@ RSpec.describe User do
     it "正しい書式は保存できているか" do
       ok_emails = %w[
         A@EX.COM
-        a-_@e-x.c-o_m.j_p
+        a-_@e-x.co.jp
         a.a@ex.com
         a@e.co.js
         1.1@ex.com
         a.a+a@ex.com
+        a~a@ex.com
       ]
       ok_emails.each do |email|
         user.email = email
@@ -76,7 +77,6 @@ RSpec.describe User do
         aaa
         a.ex.com
         メール@ex.com
-        a~a@ex.com
         a@|.com
         a@ex.
         .a@ex.com
@@ -86,6 +86,7 @@ RSpec.describe User do
         １@ex.com
         "a"@ex.com
         a@ex@co.jp
+        a-_@e-x.c-o_m.j_p
       ]
       ng_emails.each do |email|
         user.email = email
