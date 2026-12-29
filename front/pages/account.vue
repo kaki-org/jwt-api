@@ -18,6 +18,8 @@
 definePageMeta({
   layout: 'logged-in',
   middleware: ['authentication'],
+  // 子ページ (account-settings / account-password) 以外の /account を 404 にする
+  validate: (route) => route.name !== 'account',
 })
 
 const { pageTitle, projectLinkTo } = useMy()
@@ -25,12 +27,6 @@ const { pageTitle, projectLinkTo } = useMy()
 
 <script>
 export default {
-  // falseを返すページのアクセスを制限する
-  validate({ route }) {
-    // account-password
-    // account-settings
-    return route.name !== 'account'
-  },
   data() {
     return {
       dashboardPath: 'project-id-dashboard',
