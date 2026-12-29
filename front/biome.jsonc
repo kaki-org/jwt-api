@@ -33,5 +33,16 @@
       "trailingCommas": "es5",
       "arrowParentheses": "always"
     }
+  },
+  // CSS / YAML もフォーマット対象になったため、既存ファイルに合わせて単引用符にする
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
   }
 }

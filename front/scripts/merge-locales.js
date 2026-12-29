@@ -68,4 +68,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   mergeAllLocales()
 }
 
-export { mergeLocaleFiles, mergeAllLocales }
+export { mergeAllLocales, mergeLocaleFiles }
