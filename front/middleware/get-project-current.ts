@@ -13,7 +13,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (projectId && typeof projectId === 'string') {
     try {
-      await projectStore.getCurrentProject({ id: projectId })
+      const project = await projectStore.getCurrentProject({ id: projectId })
+      if (!project) {
+        // 一覧に無い id（存在しない・他ユーザーのプロジェクト）は開かせない
+        toastStore.showWarning('プロジェクトが見つかりませんでした')
+        return navigateTo('/projects')
+      }
     } catch (error) {
       handleMiddlewareError(error, 'get-project-current')
 
