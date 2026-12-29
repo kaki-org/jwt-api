@@ -30,10 +30,10 @@
       nudge-left="110"
       nudge-width="100"
     >
-      <template #activator="{ on }">
+      <template #activator="{ props }">
         <v-app-bar-nav-icon
           class="hidden-ipad-and-up"
-          v-on="on"
+          v-bind="props"
         />
       </template>
       <v-list
