@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# event_name をグループに含め、PR の実行が main への push の実行をキャンセルしないようにする。
+# push は run_id で実行ごとに別グループにし、連続 push で待機中の実行が置き換えられないようにする。
+# PR は同じブランチの古い実行をキャンセルする。
 concurrency:
-  group: jwt-api-${{ github.event.pull_request.head.ref || github.ref_name }}
-  # main への push は取りこぼさないようキャンセルしない
+  group: jwt-api-${{ github.event_name }}-${{ github.event_name == 'push' && github.run_id || github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
