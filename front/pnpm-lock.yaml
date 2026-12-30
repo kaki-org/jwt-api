@@ -190,7 +190,7 @@ importers:
     dependencies:
       '@intlify/core-base':
         specifier: ^11.4.20
-        version: 11.6.0
+        version: 11.7.1
       '@intlify/shared':
         specifier: ^11.4.20
         version: 11.6.0
@@ -660,6 +660,10 @@ packages:
     resolution: {integrity: sha512-5v+i88tHejLpY1ERiuqZbWzh/qbOB0KsswoynRJ/TXsWOyiWTB5UM9iis3FKcAX5LEMz+BVSeRTDhl122Sm+6g==}
     engines: {node: '>= 22'}
 
+  '@intlify/core-base@11.7.1':
+    resolution: {integrity: sha512-Tv2xq6qzJbAQfj38Nh/C3QBnaitg6Fr///kHJuk0fSojRMc4EVIcPpdssoczrP9fPjwFWmT23LRZfly9DVShng==}
+    engines: {node: '>= 22'}
+
   '@intlify/core@11.4.29':
     resolution: {integrity: sha512-H60CDfa6SiHgWduz99BGS6TJsEhB4AU4wCNbYvxEHWkoAm/+DvmEXCnqu1F559bBjNqRU/Qg0BlREi3LeBrKCg==}
     engines: {node: '>= 22'}
@@ -670,6 +674,10 @@ packages:
 
   '@intlify/devtools-types@11.6.0':
     resolution: {integrity: sha512-LAAiDxPEXJaC96JYJ4Ig3zNijMjwdp0crPnoV57FybjYSzUSemgaueSw4B1IvwMKy+v6Tuuc24fFtkOYFE82IQ==}
+    engines: {node: '>= 22'}
+
+  '@intlify/devtools-types@11.7.1':
+    resolution: {integrity: sha512-wTzFMQugAWtHxLvWWb/jOANKClZQdjRQLmjnj2Bbb1hxl5BMUrMVdFmWzNaBz93+AWwMesl2120KSPTf4Qm6sw==}
     engines: {node: '>= 22'}
 
   '@intlify/h3@1.0.0':
@@ -688,6 +696,10 @@ packages:
     resolution: {integrity: sha512-5NEVUXqEmCDhg/uqp07V8POOon/98gXOYpMp4cP5yGsEufcBRRDVvosh+3wPj5vc2a0FnB8KYL7WxvdROW8hrg==}
     engines: {node: '>= 22'}
 
+  '@intlify/message-compiler@11.7.1':
+    resolution: {integrity: sha512-2qsazOQJ0TsIJPhS1oYBSnZDGyl9OiMBPHPQghqqIXSJofMYnoy/Qu5XlEIKPNy/3EZE/0enOdGYXqy0HlXKsQ==}
+    engines: {node: '>= 22'}
+
   '@intlify/shared@11.4.27':
     resolution: {integrity: sha512-LkE3y48/xicwZXLCOjxrARo4gvsaZWMf96WFfKpI9Uw2SujWN45kojyZjnXcuZ65t/taWc9k7dsRIVmG8/Us0Q==}
     engines: {node: '>= 22'}
@@ -698,6 +710,10 @@ packages:
 
   '@intlify/shared@11.6.0':
     resolution: {integrity: sha512-Qy11Iz3r+Ku0KmbdXUz+yRLvcoZL36mRQpMCkZRhPFSkwW8Q/wtpuHlm8Y9PpAEoYLGqLEEUDvAQG5Rn1APcZw==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.7.1':
+    resolution: {integrity: sha512-bChonuDl1a85lXOjxrVE1zjWkUhIp24DzYqzSxYw4EqD9t/h+VANLzbeU+IwVIEr2mVsdKfIVRtnIAvcTKDgMw==}
     engines: {node: '>= 22'}
 
   '@intlify/unplugin-vue-i18n@11.2.9':
@@ -4371,6 +4387,12 @@ snapshots:
       '@intlify/message-compiler': 11.6.0
       '@intlify/shared': 11.6.0
 
+  '@intlify/core-base@11.7.1':
+    dependencies:
+      '@intlify/devtools-types': 11.7.1
+      '@intlify/message-compiler': 11.7.1
+      '@intlify/shared': 11.7.1
+
   '@intlify/core@11.4.29':
     dependencies:
       '@intlify/core-base': 11.4.29
@@ -4385,6 +4407,11 @@ snapshots:
     dependencies:
       '@intlify/core-base': 11.6.0
       '@intlify/shared': 11.6.0
+
+  '@intlify/devtools-types@11.7.1':
+    dependencies:
+      '@intlify/core-base': 11.7.1
+      '@intlify/shared': 11.7.1
 
   '@intlify/h3@1.0.0':
     dependencies:
@@ -4406,11 +4433,18 @@ snapshots:
       '@intlify/shared': 11.6.0
       source-map-js: 1.3.0
 
+  '@intlify/message-compiler@11.7.1':
+    dependencies:
+      '@intlify/shared': 11.7.1
+      source-map-js: 1.3.0
+
   '@intlify/shared@11.4.27': {}
 
   '@intlify/shared@11.4.29': {}
 
   '@intlify/shared@11.6.0': {}
+
+  '@intlify/shared@11.7.1': {}
 
   '@intlify/unplugin-vue-i18n@11.2.9(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.2)(yaml@2.9.0))(vue-i18n@11.6.0(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
     dependencies:
