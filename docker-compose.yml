@@ -26,6 +26,8 @@ services:
     # ベースイメージとなるDockerfileを指定
     build:
       context: .
+      # 開発用のgemを含むステージ（本番用は production）
+      target: development
       # Dockerfileに変数を渡す
       args:
         WORKDIR: $WORKDIR
@@ -38,11 +40,11 @@ services:
     volumes:
       - "./:/$WORKDIR:delegated"
       - bundler:/usr/local/bundle:delegated
-      - rails_cache:/app/app/tmp/cache
-      - /app/app/vendor
-      - /app/app/tmp
-      - /app/app/log
-      - /app/app/.git
+      # ホストと共有しないディレクトリ
+      - rails_cache:/$WORKDIR/tmp/cache
+      - /$WORKDIR/vendor
+      - /$WORKDIR/tmp
+      - /$WORKDIR/log
     # サービスの依存関係を定義(起動の順番 db -> api -> front)
     depends_on:
       - db
