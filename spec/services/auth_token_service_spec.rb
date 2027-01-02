@@ -97,6 +97,12 @@ RSpec.describe AuthTokenService do
       expect(result[:http_only]).to be true
     end
 
+    it "same_siteが全体の設定と同じ値である" do
+      allow(Rails.application.config.action_dispatch).to receive(:cookies_same_site_protection).and_return(:none)
+
+      expect(service.refresh_token_cookie_options[:same_site]).to eq(:none)
+    end
+
     context "テスト環境の場合" do
       it "secureがfalseである" do
         result = service.refresh_token_cookie_options
