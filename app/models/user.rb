@@ -6,6 +6,8 @@ require_relative "../validators/email_validator"
 class User < ApplicationRecord
   include TokenGenerateService
 
+  has_many :projects, dependent: :destroy
+
   before_validation :downcase_email
 
   # gem bcrypt

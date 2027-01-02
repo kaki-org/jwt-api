@@ -397,6 +397,19 @@ RSpec.describe "Api::V1::AuthTokens" do
           end
         end
 
+        context "ユーザーのセッション情報を削除できない場合" do
+          before do
+            allow_any_instance_of(User).to receive(:forget).and_return(false)
+            logout
+          end
+
+          it "500が返り、cookieは残る" do
+            expect(response).to have_http_status(:internal_server_error)
+            expect(res_body).to eq("status" => 500, "error" => "Could not delete session")
+            expect(cookies[session_key]).not_to be_blank
+          end
+        end
+
         context "sessionがない状態でログアウトする場合" do
           before do
             cookies[session_key] = nil
@@ -405,7 +418,13 @@ RSpec.describe "Api::V1::AuthTokens" do
 
           it "エラーが返ってくる" do
             expect(response).to have_http_status(:unauthorized)
-            # FIXME: response_check_of_invalid_request 401 # L28でエラーになる(refresh_jtiがnilになっていない)
+            expect(response.body).not_to be_present
+          end
+
+          it "ユーザーを特定できないため、ログイン状態は変わらない" do
+            user.reload
+            expect(user.refresh_jti).not_to be_nil
+            expect(user.token_version).to eq(0)
           end
         end
       end

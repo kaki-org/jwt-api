@@ -2,12 +2,12 @@
 
 require "rails_helper"
 
-RSpec.describe "RefreshTokens" do
+RSpec.describe UserAuth::RefreshToken do
   let!(:user) { active_user }
-  let!(:encode) { UserAuth::RefreshToken.new(user_id: user.id) }
+  let!(:encode) { described_class.new(user_id: user.id) }
   let!(:lifetime) { UserAuth.refresh_token_lifetime }
   let!(:payload) { encode.payload }
-  let!(:decode) { UserAuth::RefreshToken.new(token: encode.token) }
+  let!(:decode) { described_class.new(token: encode.token) }
 
   describe "トークンのエンコード" do
     it "payload[:exp]の値は想定通りか(1秒許容)" do
@@ -49,13 +49,13 @@ RSpec.describe "RefreshTokens" do
 
     it "有効期限後トークンはエラーを吐いているか" do
       travel_to(lifetime.from_now) do
-        expect { UserAuth::RefreshToken.new(token: encode.token) }.to raise_error(JWT::ExpiredSignature)
+        expect { described_class.new(token: encode.token) }.to raise_error(JWT::ExpiredSignature)
       end
     end
 
     it "トークンが書き換えられた場合エラーを吐いているか" do
       invalid_token = "#{encode.token}a"
-      expect { UserAuth::RefreshToken.new(token: invalid_token) }.to raise_error(JWT::VerificationError)
+      expect { described_class.new(token: invalid_token) }.to raise_error(JWT::VerificationError)
     end
   end
 
@@ -69,12 +69,12 @@ RSpec.describe "RefreshTokens" do
     end
 
     it "userのjtiが正常の場合" do
-      expect(UserAuth::RefreshToken.new(token: encode.token)).to be_truthy
+      expect(described_class.new(token: encode.token)).to be_truthy
     end
 
     it "userのjtiが不正の場合" do
       user.remember("invalid")
-      expect { UserAuth::RefreshToken.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError, "Invalid jti")
+      expect { described_class.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError, "Invalid jti")
     end
 
     it "userにjtiが存在しない場合" do
@@ -86,7 +86,22 @@ RSpec.describe "RefreshTokens" do
     it "userにjtiが存在しない場合エラーになる" do
       user.forget
       user.reload
-      expect { UserAuth::RefreshToken.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError)
+      expect { described_class.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError)
+    end
+
+    it "新しいトークンを発行すると古いトークンは無効になる" do
+      new_token = described_class.new(user_id: user.id).token
+      expect { described_class.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError)
+      expect(described_class.new(token: new_token).entity_for_user).to eq(user)
+    end
+
+    it "ユーザーが削除された場合はエラーになる" do
+      user.destroy!
+      expect { described_class.new(token: encode.token) }.to raise_error(JWT::InvalidJtiError)
+    end
+
+    it "存在しないユーザーには発行できない" do
+      expect { described_class.new(user_id: 0) }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
 end
