@@ -45,6 +45,7 @@
 .env
 .envrc
 pgsql-data/*
+pgsql-data.*.bak/
 vendor/*
 .local
 .idea
