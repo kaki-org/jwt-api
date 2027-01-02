@@ -222,3 +222,17 @@ build-iPhoneSimulator/
 # unless supporting rvm < 1.11.0 or doing something fancy, ignore this:
 
 # End of https://www.gitignore.io/api/git,ruby,rails,jetbrains+all
+
+### jwt-api ###
+# 秘密情報
+.envrc
+.env.*
+config/credentials/*.key
+
+# docker-compose.yml の db が使うデータ（pgsql-data.pg17.bak などの退避も含む）
+pgsql-data*
+
+# APIのイメージでは使わない（front は front/Dockerfile でビルドする）
+front
+apidoc
+coverage
