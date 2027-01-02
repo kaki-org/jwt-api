@@ -29,7 +29,8 @@ module App
 
     # Railsアプリのタイムゾーン(default 'UTC')
     # TimeZoneList: http://api.rubyonrails.org/classes/ActiveSupport/TimeZone.html
-    config.time_zone = ENV.fetch("TZ", nil)
+    # TZが無い環境(Herokuなど)でもDockerfileと同じタイムゾーンにする
+    config.time_zone = ENV["TZ"].presence || "Asia/Tokyo"
     # データベースの読み書きに使用するタイムゾーン(:local | :utc(default))
     config.active_record.default_timezone = :utc
     # i18nで使われるデフォルトのロケールファイルの指定(default :en)
