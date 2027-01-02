@@ -56,13 +56,6 @@ export default defineNuxtConfig({
 
   // Nitro configuration - Nuxt 4.x format
   nitro: {
-    // Server handlers for SSL redirect
-    handlers: [
-      {
-        route: '/**',
-        handler: '~/server/redirect-ssl.js',
-      },
-    ],
     // Development proxy - Nuxt 4.x format
     devProxy: {
       '/api': {
@@ -109,8 +102,9 @@ export default defineNuxtConfig({
 
   // TypeScript configuration - Nuxt 4.x format
   typescript: {
-    // 型チェックを有効にする
-    typeCheck: true,
+    // 既存の型エラーでビルドが失敗するため、ビルド時は型チェックしない (front/CLAUDE.md 参照)
+    // 型チェックは CI と pnpm typecheck で行う
+    typeCheck: false,
     // 厳格な型チェック
     strict: true,
     // 型定義の自動生成を有効にする

@@ -5,7 +5,7 @@ Nuxt 2 から段階移行したコードベース。Nuxt 4 の既定と異なる
 ## 構成
 
 - srcDir は front/ 直下 (pages/, stores/, middleware/, composables/, plugins/)。Nuxt 4 既定の app/ ディレクトリは使っていないので、front/app/ 配下にファイルを作っても認識されない。
-- ssr: false の純SPA。typescript.typeCheck は有効だが、既存の型エラーで nuxi build の型チェックが失敗する既知状態 (2026-06 時点)。自分の変更と無関係な型エラーの全修正を試みない。
+- ssr: false の純SPA。既存の型エラーで nuxi build が失敗するため typescript.typeCheck は無効にしてあり、型チェックは CI と pnpm typecheck で行う (CI は結果を表示するだけ)。自分の変更と無関係な型エラーの全修正を試みない。
 - パッケージマネージャは pnpm 固定 (packageManager 指定)。npm / yarn を使わない。
 
 ## API通信

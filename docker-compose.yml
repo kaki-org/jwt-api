@@ -54,6 +54,7 @@ services:
   front:
     build:
       context: ./front
+      target: dev
       args:
         WORKDIR: $WORKDIR
         API_URL: "http://localhost:$API_PORT"
