@@ -12,6 +12,9 @@ require "action_controller/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# database.ymlのadapter: turso。接続設定の検証より前に登録しておく
+ActiveRecord::ConnectionAdapters.register("turso", "Turso::Adapter", File.expand_path("../lib/turso/adapter", __dir__))
+
 module App
   # Rails Applicationの基本設定
   class Application < Rails::Application
@@ -21,7 +24,7 @@ module App
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks boot_settings.rb])
+    config.autoload_lib(ignore: %w[assets tasks turso boot_settings.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #

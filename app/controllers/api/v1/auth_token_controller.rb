@@ -61,7 +61,7 @@ module Api
       def login_user
         @_login_user ||= begin
           email, password = auth_params.values_at(:email, :password).map(&:to_s)
-          # NUL文字はbcryptとPostgreSQLが例外にするため、一致しない資格情報として扱う
+          # NUL文字はbcryptが例外にするため、一致しない資格情報として扱う
           unless [email, password].any? { |value| value.include?("\0") }
             User.authenticate_by(email:, activated: true, password:)
           end

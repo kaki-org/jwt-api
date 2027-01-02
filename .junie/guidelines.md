@@ -22,9 +22,6 @@
    FRONT_PORT=3000
    API_DOMAIN=http://localhost:3000
 
-   # db
-   POSTGRES_PASSWORD=password
-
    RAILS_MASTER_KEY=your_master_key
    ```
 
@@ -47,7 +44,7 @@
 
 3. **手動セットアップ（Dockerなし）**:
    - RubyとNode.jsが必要です（バージョンは`.tool-versions`と`front/.tool-versions`を参照）
-   - データベースにはPostgreSQLが使用されています（バージョンは`docker-compose.yml`を参照）
+   - データベースにはSQLiteが使用されています（本番はTurso）
    - 依存関係をインストールします:
      ```
      bundle install
@@ -56,9 +53,7 @@
      ```
    - データベースをセットアップします:
      ```
-     rails db:create
-     rails db:migrate
-     rails db:seed
+     bin/rails db:prepare
      ```
    - サーバーを起動します:
      ```

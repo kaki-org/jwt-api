@@ -223,7 +223,10 @@ build-iPhoneSimulator/
 .env.*
 config/credentials/*.key
 
-# docker-compose.yml の db が使うデータ（pgsql-data.pg17.bak などの退避も含む）
+# 開発・テスト用の SQLite のDB
+storage
+
+# PostgreSQL を使っていた頃のデータ（手元に残っている場合に備える）
 pgsql-data*
 
 # APIのイメージでは使わない（front は front/Dockerfile でビルドする）
