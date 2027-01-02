@@ -90,6 +90,8 @@ pnpm install
 export API_URL=http://localhost:33000
 ```
 
+direnv は許可するまで `.envrc` を読み込まないため、作成・変更したら `front/` で `direnv allow` を実行する。
+
 ### 起動してみる
 
 terminal1
@@ -210,9 +212,12 @@ jwt-v1-api::DATABASE=> show timezone;
 
 ## Nuxt プロジェクトを push
 
+以降の `jwt-v1-front` に対するコマンドは `front/` で実行する。`heroku create --manifest` はカレントディレクトリの `heroku.yml` を読むため、ルートで実行すると Rails 用の設定が使われる。
+
 ### heroku アプリケーションを作成
 
 ```sh
+$ cd front
 $ heroku create jwt-v1-front --manifest
 Reading heroku.yml manifest... done
 Creating ⬢ jwt-v1-front... done, stack is container
