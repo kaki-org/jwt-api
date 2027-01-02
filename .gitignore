@@ -37,6 +37,8 @@
 .viminfo
 .env
 .envrc
+/storage/*.sqlite3*
+# PostgreSQL を使っていた頃のデータ（手元に残っている場合に備える）
 pgsql-data/*
 pgsql-data.*.bak/
 vendor/*

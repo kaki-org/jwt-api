@@ -60,21 +60,6 @@
       },
       "automerge": true,
       "platformAutomerge": true
-    },
-    {
-      "matchManagers": [
-        "docker-compose",
-        "dockerfile"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true,
-      "platformAutomerge": true,
-      "matchDepNames": [
-        "postgres"
-      ]
     }
   ]
 }

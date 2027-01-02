@@ -4,13 +4,13 @@
 
 - **フレームワーク**: Rails（API専用モード）
 - **Rubyバージョン**: `.tool-versions`を参照
-- **データベース**: PostgreSQL（バージョンは`docker-compose.yml`を参照）
+- **データベース**: SQLite（本番はTurso）
 - **認証**: パスワードハッシュ化にbcryptを使用したJWT
 - **主要Gem**:
   - `jwt` - JSON Web Token実装
   - `bcrypt` - パスワードハッシュ化
   - `rack-cors` - クロスオリジンリソース共有
-  - `pg` - PostgreSQLアダプター
+  - `sqlite3` - SQLiteアダプター（本番は`lib/turso`が継承して使う）
   - `puma` - Webサーバー
 
 ## フロントエンド（Nuxt.js）
@@ -35,11 +35,7 @@
 ホストで Rails を実行するため、以下に加えて必要な環境変数を README の「Rails 側の設定」に従って設定する。
 ```bash
 # 初期セットアップ
-docker compose up -d db
-export PGSQL_HOST=localhost
-export PGSQL_PORT=25432
 bin/setup
-bin/rails db:migrate:reset db:seed
 
 # Rails APIサーバー起動
 bin/rails s -p 33000
@@ -58,8 +54,8 @@ bundle exec brakeman
 # 全サービス起動
 docker compose up
 
-# データベースとAPIのみ起動
-docker compose up db api
+# APIのみ起動
+docker compose up api
 ```
 
 ### データベース操作
@@ -71,11 +67,11 @@ bin/rails db:migrate
 bin/rails db:seed
 
 # データベースリセット
-bin/rails db:migrate:reset db:seed
+bin/rails db:reset
 ```
 
 ## 環境設定
 
 - **開発環境**: 設定に`.env`ファイルを使用
 - **本番環境**: 環境変数を使用したHeroku
-- **主要変数**: `RAILS_MASTER_KEY`、`POSTGRES_PASSWORD`、`API_DOMAIN`、`BASE_URL`
+- **主要変数**: `RAILS_MASTER_KEY`、`TURSO_DATABASE_URL`、`TURSO_AUTH_TOKEN`、`API_DOMAIN`、`BASE_URL`

@@ -32,14 +32,14 @@ WORKDIR ${HOME}
 # apk upgrade = インストールパッケージを最新のものに
 # apk add = パッケージのインストールを実行
 # --no-cache = パッケージをキャッシュしないようにする(Dockerイメージを軽量化する事ができる)
-# libpq / yaml = pg / psych の実行に必要な共有ライブラリ
+# yaml = psych の実行に必要な共有ライブラリ
 RUN apk upgrade --no-cache && \
-    apk add --no-cache libpq tzdata yaml
+    apk add --no-cache tzdata yaml
 
 FROM base AS builder
 
 # gemのコンパイルにだけ必要なパッケージ。production には含めない
-RUN apk add --no-cache build-base postgresql-dev yaml-dev
+RUN apk add --no-cache build-base yaml-dev
 
 # ホスト側(pc)のファイルをコンテナにコピー
 # COPY コピー元(ホスト) コピー先(コンテナ)
@@ -56,8 +56,8 @@ RUN gem install bundler --no-document && \
 
 FROM builder AS development
 
-# git と psql（rails dbconsole）は開発時にコンテナ内で使う
-RUN apk add --no-cache git postgresql-client
+# git と sqlite3（rails dbconsole）は開発時にコンテナ内で使う
+RUN apk add --no-cache git sqlite
 
 # 空にすると全グループが対象になる
 ENV BUNDLE_WITHOUT=""

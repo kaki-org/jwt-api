@@ -2,26 +2,6 @@
 # https://docs.docker.com/compose/compose-file/compose-versioning/
 services:
   # サービス（コンテナ）
-  db:
-    # ベースイメージを定義
-    image: postgres:19.0-alpine
-    environment:
-      # OSのタイムゾーン
-      TZ: UTC
-      # postgresqlのタイムゾーン
-      PGTZ: UTC
-      POSTGRES_PASSWORD: $POSTGRES_PASSWORD
-    # ホスト側のディレクトリをコンテナで使用する
-    # volumes: ホストパス（絶対 or 相対):コンテナパス(絶対)
-    volumes:
-      # postgres:18以降はPGDATAがバージョン別サブディレクトリに移動したため
-      # /var/lib/postgresql (親ディレクトリ) をマウントする
-      - ./pgsql-data:/var/lib/postgresql
-    # volumes:
-    #   - "pgsql-volume:/var/lib/postgresql/data"
-    ports:
-      - "25432:5432"
-
   api:
     # ベースイメージとなるDockerfileを指定
     build:
@@ -32,7 +12,6 @@ services:
       args:
         WORKDIR: $WORKDIR
     environment:
-      POSTGRES_PASSWORD: $POSTGRES_PASSWORD
       API_DOMAIN: "http://localhost:$FRONT_PORT"
       BASE_URL: "http://localhost:$API_PORT"
       SECRET_KEY_BASE: ${SECRET_KEY_BASE}
@@ -45,9 +24,6 @@ services:
       - /$WORKDIR/vendor
       - /$WORKDIR/tmp
       - /$WORKDIR/log
-    # サービスの依存関係を定義(起動の順番 db -> api -> front)
-    depends_on:
-      - db
     # 公開用ポートを指定
     # 公開したいポート番号:コンテナポート
     ports:
@@ -66,11 +42,18 @@ services:
       - "./front:/$WORKDIR"
     ports:
       - "$FRONT_PORT:3000"
+    # サービスの依存関係を定義(起動の順番 api -> front)
     depends_on:
       - api
 
+  # 本番の Turso と同じ libSQL のサーバー。lib/turso の spec を動かすときだけ起動する
+  libsql:
+    image: ghcr.io/tursodatabase/libsql-server:v0.24.33
+    profiles: [turso]
+    ports:
+      - "18080:8080"
+
 volumes:
-  # pgsql-volume:
   bundler:
 
   rails_cache:

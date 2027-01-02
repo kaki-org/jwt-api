@@ -45,9 +45,6 @@ API_PORT=33000
 FRONT_PORT=3000
 API_DOMAIN=http://localhost:3000
 
-# db
-POSTGRES_PASSWORD=password
-
 RAILS_MASTER_KEY=<your_rails_master_key>
 ```
 
@@ -60,21 +57,16 @@ APP_NAME=BizPlanner
 
 ### Rails 側の設定
 
-Rails はホストで実行し、DB だけをコンテナで動かす。Rails は `.env` を読み込まないため、次の環境変数を `.envrc`（direnv）などでシェルに設定しておく。
+Rails はホストで実行する。DB は SQLite のファイル（`storage/*.sqlite3`）なので、起動しておくサービスはない。Rails は `.env` を読み込まないため、次の環境変数を `.envrc`（direnv）などでシェルに設定しておく。
 
 | 変数 | 値の例 | 用途 |
 |---|---|---|
-| `PGSQL_HOST` | `localhost` | DB コンテナへの接続先（未設定だと `db` になり接続できない） |
-| `PGSQL_PORT` | `25432` | DB コンテナの公開ポート |
-| `POSTGRES_PASSWORD` | `.env` と同じ値 | DB のパスワード |
 | `BASE_URL` | `http://localhost:33000` | JWT の iss/aud。未設定だと検証が無効になり、関連する spec が落ちる。production では必須で、未設定だと起動しない |
 | `API_DOMAIN` | `http://localhost:3000` | CORS で許可するフロントエンドの origin。スキームを省くと production は `https`、それ以外は `http` とみなす |
 | `SECRET_KEY_BASE` | 任意の値 | Rails の秘密鍵 |
 
 ```sh
-docker compose up -d db
 bin/setup
-bin/rails db:migrate:reset db:seed
 ```
 
 ### Nuxt 側の設定
@@ -111,11 +103,39 @@ pnpm dev
 
 ## DB
 
-for heroku
+開発・テストは SQLite、本番は [Turso](https://turso.tech)（libSQL）を使う。
+
+### 本番の DB
+
+Turso に DB とトークンを作る。
+
+```sh
+turso db create jwt-api
+turso db show jwt-api --url
+turso db tokens create jwt-api
+```
+
+本番の環境変数に以下を設定する。`DATABASE_URL` が残っていると `config/database.yml` より優先されるため、Heroku Postgres のアドオンは外しておく。
+
+| 変数 | 値 |
+|---|---|
+| `TURSO_DATABASE_URL` | `turso db show` で表示された `libsql://` の URL |
+| `TURSO_AUTH_TOKEN` | `turso db tokens create` で発行したトークン |
+
+スキーマとサンプルデータを作る。
 
 ```sh
 heroku run rails db:migrate
 heroku run rails db:seed
+```
+
+### Turso 用のアダプタ
+
+本番の接続は `lib/turso` のアダプタが行う。Rails 標準の sqlite3 アダプタを継承し、SQL の実行だけを Turso の HTTP API に置き換えている。Rails の内部メソッドに依存するので、Rails を更新したら次の spec で確認する（CI でも実行する）。
+
+```sh
+docker compose --profile turso up -d libsql
+TURSO_TEST_URL=http://127.0.0.1:18080 RAILS_ENV=test bundle exec rspec spec/lib/turso
 ```
 
 ## heroku 関連
@@ -175,39 +195,6 @@ https://devcenter.heroku.com/articles/dyno-sleeping
 === web (Free): /bin/sh -c bundle\ exec\ puma\ -C\ config/puma.rb (1)
 web.1: up 2022/05/08 09:50:39 +0900 (~ 2m ago)
 
-```
-
-### PostgreSQL のインストールと heroku 上の設定の確認
-
-```zsh
-$ brew install postgresql
-$ psql --version
-psql (PostgreSQL) 14.2
-$ heroku pg:info
-=== DATABASE_URL
-Plan:                  Hobby-dev
-Status:                Available
-Connections:           0/20
-PG Version:            14.2
-Created:               2022-05-07 23:16 UTC
-Data Size:             8.6 MB/1.00 GB (In compliance)
-Tables:                2
-Rows:                  1/10000 (In compliance)
-Fork/Follow:           Unsupported
-Rollback:              Unsupported
-Continuous Protection: Off
-Add-on:                postgresql-reticulated-66819
-$ heroku pg:psql postgresql-reticulated-66819
---> Connecting to postgresql-reticulated-66819
-psql (14.2)
-SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, bits: 256, compression: off)
-Type "help" for help.
-
-jwt-v1-api::DATABASE=> show timezone;
- TimeZone
-----------
- Etc/UTC
-(1 row)
 ```
 
 ## Nuxt プロジェクトを push
