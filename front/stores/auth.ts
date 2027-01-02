@@ -3,26 +3,30 @@ import { defineStore } from 'pinia'
 import { useProjectStore } from './project'
 import { useUserStore } from './user'
 
+// API が発行するアクセストークンのクレーム (app/services/user_auth/access_token.rb)
 interface JWTPayload {
   sub: string
   exp: number
-  iat: number
+  iss?: string
+  aud?: string
+  ver?: number
+  iat?: number
   email?: string
   name?: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
 interface User {
   sub: string
   email: string
   name: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
 interface AuthState {
   token: string | null
   expires: number
-  payload: JWTPayload | Record<string, any>
+  payload: Partial<JWTPayload>
 }
 
 interface LoginResponse {
@@ -81,7 +85,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     // JWTペイロードを設定
-    setPayload(payload: JWTPayload | Record<string, unknown>) {
+    setPayload(payload: Partial<JWTPayload>) {
       this.payload = payload || {}
     },
 

@@ -84,9 +84,8 @@ export const useUserStore = defineStore('user', {
     // ユーザー情報をサーバーから取得して更新
     async fetchUserInfo() {
       try {
-        const user = await $fetch<User>('/api/v1/user', {
-          method: 'GET',
-        })
+        const { get } = useApi()
+        const user = await get<User>('/api/v1/user')
         this.setCurrentUser(user)
         return user
       } catch (error) {
@@ -102,10 +101,8 @@ export const useUserStore = defineStore('user', {
       }
 
       try {
-        const updatedUser = await $fetch<User>('/api/v1/user', {
-          method: 'PATCH',
-          body: userData,
-        })
+        const { patch } = useApi()
+        const updatedUser = await patch<User>('/api/v1/user', userData)
         this.setCurrentUser(updatedUser)
         return updatedUser
       } catch (error) {
@@ -120,10 +117,8 @@ export const useUserStore = defineStore('user', {
       newPassword: string
     }) {
       try {
-        await $fetch('/api/v1/user/password', {
-          method: 'PATCH',
-          body: passwordData,
-        })
+        const { patch } = useApi()
+        await patch('/api/v1/user/password', passwordData)
       } catch (error) {
         console.error('Failed to change password:', error)
         throw error
@@ -133,9 +128,8 @@ export const useUserStore = defineStore('user', {
     // アカウント削除
     async deleteAccount() {
       try {
-        await $fetch('/api/v1/user', {
-          method: 'DELETE',
-        })
+        const { delete: del } = useApi()
+        await del('/api/v1/user')
         this.clearCurrentUser()
       } catch (error) {
         console.error('Failed to delete account:', error)
