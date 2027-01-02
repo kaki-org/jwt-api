@@ -50,6 +50,7 @@ cd front && pnpm dev
 # テスト実行
 RAILS_ENV=test bundle exec rspec
 bundle exec standardrb
+bundle exec brakeman
 ```
 
 ### Docker操作

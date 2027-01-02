@@ -73,6 +73,9 @@ jobs:
           bundle install --jobs 4 --retry 3
       - name: standardrb
         run: bundle exec standardrb
+      # 警告が1件でもあれば終了コードが0以外になり、CI が落ちる
+      - name: Brakeman
+        run: bundle exec brakeman --no-pager
       - name: tmp cache clear
         run: bundle exec rails tmp:cache:clear
 
