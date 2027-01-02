@@ -49,7 +49,8 @@ front/
 ├── layouts/             # ページレイアウト
 ├── middleware/          # ルートミドルウェア
 ├── plugins/             # Vue.jsプラグイン
-├── store/               # Vuex状態管理
+├── stores/              # Pinia状態管理
+├── public/              # 静的ファイル（favicon など）
 ├── locales/             # i18n翻訳ファイル
 ├── assets/              # 静的アセット（SCSS、画像）
 └── nuxt.config.ts       # Nuxt.js設定

@@ -44,14 +44,6 @@
     },
     {
       "matchManagers": [
-        "bun"
-      ],
-      "assignees": [
-        "kakikubo"
-      ]
-    },
-    {
-      "matchManagers": [
         "github-actions"
       ],
       "assignees": [

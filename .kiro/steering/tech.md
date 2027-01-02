@@ -2,9 +2,9 @@
 
 ## バックエンド（Rails API）
 
-- **フレームワーク**: Rails 8.0.x（API専用モード）
-- **Rubyバージョン**: 3.4.4
-- **データベース**: PostgreSQL 17.5
+- **フレームワーク**: Rails（API専用モード）
+- **Rubyバージョン**: `.tool-versions`を参照
+- **データベース**: PostgreSQL（バージョンは`docker-compose.yml`を参照）
 - **認証**: パスワードハッシュ化にbcryptを使用したJWT
 - **主要Gem**:
   - `jwt` - JSON Web Token実装
@@ -15,8 +15,8 @@
 
 ## フロントエンド（Nuxt.js）
 
-- **フレームワーク**: Nuxt.js 3.x（SPAモード）
-- **Nodeバージョン**: >=20.12.2
+- **フレームワーク**: Nuxt 4（SPAモード）
+- **Nodeバージョン**: `front/.tool-versions`を参照
 - **UIフレームワーク**: Vuetify（マテリアルデザイン）
 - **主要依存関係**:
   - `@nuxtjs/i18n` - 国際化
@@ -55,10 +55,10 @@ bundle exec standardrb
 ### Docker操作
 ```bash
 # 全サービス起動
-docker-compose up
+docker compose up
 
 # データベースとAPIのみ起動
-docker-compose up db api
+docker compose up db api
 ```
 
 ### データベース操作
