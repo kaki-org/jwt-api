@@ -44,7 +44,7 @@ export const useI18nUtils = () => {
    */
   const translate = (
     key: TranslationKey,
-    params?: Record<string, any>
+    params: Record<string, unknown> = {}
   ): string => {
     return t(key, params)
   }

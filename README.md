@@ -11,10 +11,15 @@ pie title 進捗率
 
 ## architechture
 
-- ruby 4.1.0
-- rails 8.0.x
-- nuxt 3.3.x
-- node 18.16.0
+- Ruby / Rails（API モード）
+- Nuxt / Node.js（`front/` の SPA）
+
+バージョンはここに書かず、次のファイルを正とする。
+
+- Ruby: `.tool-versions`
+- Rails などの gem: `Gemfile.lock`
+- Node.js: `front/.tool-versions`
+- Nuxt などの npm パッケージ: `front/package.json`
 
 - [Vuetify — A Material Design Framework for Vue.js](https://vuetifyjs.com/ja/)
 
@@ -23,7 +28,7 @@ pie title 進捗率
 heroku はメンテナンスモードにしているので、それを解除した上で <https://u.fitsplus.jp> へ移動
 
 ```zsh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku maintenance:off
+$ heroku maintenance:off
 ```
 
 ## ローカル環境でのセットアップ
@@ -33,7 +38,7 @@ teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku maintenance:off
 Rails 側は以下の通り設定ファイルを用意しておく。
 
 ```zsh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % cat .env
+$ cat .env
 # commons
 WORKDIR=app
 API_PORT=33000
@@ -49,7 +54,7 @@ RAILS_MASTER_KEY=<your_rails_master_key>
 Nuxt 側は以下の通りアプリケーション名だけ指定する
 
 ```
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api/front % cat .env
+$ cat front/.env
 APP_NAME=BizPlanner
 ```
 
@@ -79,6 +84,14 @@ cd front
 pnpm install
 ```
 
+バックエンドの接続先を環境変数 `API_URL` で指定する。`front/.envrc`（direnv、Git 管理外）に書く場合は以下の通り。
+
+```sh
+export API_URL=http://localhost:33000
+```
+
+direnv は許可するまで `.envrc` を読み込まないため、作成・変更したら `front/` で `direnv allow` を実行する。
+
 ### 起動してみる
 
 terminal1
@@ -104,18 +117,6 @@ for heroku
 heroku run rails db:migrate
 heroku run rails db:seed
 ```
-
-## hello 　 API
-
-```sh
-docker-compose up
-```
-
-してから以下へアクセスして、`Rails からAPIを取得する`ボタンを押す。
-ブラウザで console を開くと通信した内容を確認する事ができる。
-cors 設定が完了していると、問題なく通信できている(CORS のエラーがでない)
-
-http://localhost:8080/
 
 ## heroku 関連
 
@@ -143,34 +144,29 @@ heroku open
 https://jwt-v1-api.herokuapp.com/
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % git remote -v
+$ git remote -v
 heroku  https://git.heroku.com/jwt-v1-api.git (fetch)
 heroku  https://git.heroku.com/jwt-v1-api.git (push)
-origin  https://github.com/kakikubo/jwt-api.git (fetch)
-origin  https://github.com/kakikubo/jwt-api.git (push)
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % git remote remove heroku
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % git remote add heroku git@heroku.com:jwt-v1-api.git
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku stack
-=== ⬢ jwt-v1-api Available Stacks
-* container
-  heroku-18
-  heroku-20
+origin  https://github.com/kaki-org/jwt-api.git (fetch)
+origin  https://github.com/kaki-org/jwt-api.git (push)
+$ git remote remove heroku
+$ git remote add heroku git@heroku.com:jwt-v1-api.git
+$ heroku stack:set container
 ```
 
 ### master key の登録
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % pbcopy < config/master.key
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set RAILS_MASTER_KEY=****
+$ pbcopy < config/master.key
+$ heroku config:set RAILS_MASTER_KEY=****
 ```
 
 ### heroku 環境の確認
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku run rails db:migrate
+$ heroku run rails db:migrate
 Running rails db:migrate on ⬢ jwt-v1-api... up, run.1968 (Free)
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku open /api/v1/hello
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku ps
+$ heroku ps
 Free dyno hours quota remaining this month: 992h 8m (99%)
 Free dyno usage for this app: 0h 0m (0%)
 For more information on dyno sleeping and how to upgrade, see:
@@ -184,10 +180,10 @@ web.1: up 2022/05/08 09:50:39 +0900 (~ 2m ago)
 ### PostgreSQL のインストールと heroku 上の設定の確認
 
 ```zsh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % brew install postgresql
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % psql --version
+$ brew install postgresql
+$ psql --version
 psql (PostgreSQL) 14.2
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku pg:info
+$ heroku pg:info
 === DATABASE_URL
 Plan:                  Hobby-dev
 Status:                Available
@@ -201,7 +197,7 @@ Fork/Follow:           Unsupported
 Rollback:              Unsupported
 Continuous Protection: Off
 Add-on:                postgresql-reticulated-66819
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku pg:psql postgresql-reticulated-66819
+$ heroku pg:psql postgresql-reticulated-66819
 --> Connecting to postgresql-reticulated-66819
 psql (14.2)
 SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, bits: 256, compression: off)
@@ -216,10 +212,13 @@ jwt-v1-api::DATABASE=> show timezone;
 
 ## Nuxt プロジェクトを push
 
+以降の `jwt-v1-front` に対するコマンドは `front/` で実行する。`heroku create --manifest` はカレントディレクトリの `heroku.yml` を読むため、ルートで実行すると Rails 用の設定が使われる。
+
 ### heroku アプリケーションを作成
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % heroku create jwt-v1-front --manifest
+$ cd front
+$ heroku create jwt-v1-front --manifest
 Reading heroku.yml manifest... done
 Creating ⬢ jwt-v1-front... done, stack is container
 Setting config vars... done
@@ -229,7 +228,7 @@ https://jwt-v1-front.herokuapp.com/ | https://git.heroku.com/jwt-v1-front.git
 ### heroku アプリケーションを push
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % git push heroku main
+$ git push heroku main
 Enumerating objects: 38, done.
 Counting objects: 100% (38/38), done.
 ```
@@ -273,10 +272,10 @@ https://dequeuniversity.com/rules/axe/3.2/color-contrast
 ### heroku での環境変数のセット
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % heroku config:set APP_NAME=BizPlanner
+$ heroku config:set APP_NAME=BizPlanner
 Setting APP_NAME and restarting ⬢ jwt-v1-front... done, v8
 APP_NAME: BizPlanner
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % heroku config
+$ heroku config
 === jwt-v1-front Config Vars
 APP_NAME: BizPlanner
 NODE_ENV: production
@@ -285,10 +284,9 @@ NODE_ENV: production
 BASE_URL を指定した時の例
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set BASE_URL=https://jwt-v1-api.herokuapp.com
+$ heroku config:set BASE_URL=https://jwt-v1-api.herokuapp.com
 Setting BASE_URL and restarting ⬢ jwt-v1-api... done, v17
 BASE_URL: https://jwt-v1-api.herokuapp.com
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api %
 ```
 
 ### アイキャッチ画像を取得する
@@ -346,7 +344,7 @@ JWT の 3 つのメリット
 integration テストを追加しようとすると、rspec の場合は requests spec になる
 
 ```sh
-docker-compose run --rm api rails g integration_test RefreshToken
+bin/rails g integration_test RefreshToken
 ```
 
 ### ログイン認証を試す
@@ -354,13 +352,13 @@ docker-compose run --rm api rails g integration_test RefreshToken
 アクセストークンを簡単に得る方法
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails % docker-compose run --rm api rails r 'puts User.last.encode_access_token.token' | pbcopy
+$ bin/rails r 'puts User.last.encode_access_token.token' | pbcopy
 ```
 
 ### curl コマンドでログイン認証のテスト
 
 ```sh
-curl -X POST http://localhost:3000/api/v1/auth_token \
+curl -X POST http://localhost:33000/api/v1/auth_token \
 -H "X-Requested-With: XMLHttpRequest" \
 -H "Content-Type: application/json" \
 -d '{"auth": {"email": "user0@example.com", "password": "password"}}'
@@ -371,7 +369,7 @@ curl -X POST http://localhost:3000/api/v1/auth_token \
 未設定の場合は `lax` になる。フロントと API のサイトが異なる構成（例: 別々の `*.herokuapp.com`）では、Cookie が送られるように `none` を設定する。
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set COOKIES_SAME_SITE=none
+$ heroku config:set COOKIES_SAME_SITE=none
 Setting COOKIES_SAME_SITE and restarting ⬢ jwt-v1-api... done, v18
 COOKIES_SAME_SITE: none
 ```
@@ -379,7 +377,7 @@ COOKIES_SAME_SITE: none
 ### db migrate がうまくいっているかどうかを確認する
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku run rails r 'puts User.column_names'
+$ heroku run rails r 'puts User.column_names'
 Running rails r "puts User.column_names" on ⬢ jwt-v1-api... up, run.1995 (Free)
 id
 name
@@ -396,7 +394,7 @@ refresh_jti
 以下の操作で refresh_token が User テーブルに挿入される事を確認できる
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku run rails r 'pp User.find(2)'
+$ heroku run rails r 'pp User.find(2)'
 Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.2870 (Free)
 #<User:0x00007efef7f8b248
  id: 2,
@@ -412,7 +410,7 @@ Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.2870 (Free)
 認証を行ってみる(User.find(2) => user1@example.comのユーザである)
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get BASE_URL | pbcopy
+$ heroku config:get BASE_URL | pbcopy
 curl -X POST https://jwt-v1-api.herokuapp.com/api/v1/auth_token \
 -H "X-Requested-With: XMLHttpRequest" \
 -H "Content-Type: application/json" \
@@ -423,7 +421,7 @@ curl -X POST https://jwt-v1-api.herokuapp.com/api/v1/auth_token \
 再度ユーザ情報を見てみる。
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku run rails r 'pp User.find(2)'
+$ heroku run rails r 'pp User.find(2)'
 Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.8481 (Free)
 #<User:0x00007fa586adac68
  id: 2,
@@ -434,7 +432,6 @@ Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.8481 (Free)
  created_at: Wed, 11 May 2022 08:20:05.941092000 JST +09:00,
  updated_at: Fri, 03 Jun 2022 06:48:06.132098000 JST +09:00,
  refresh_jti: "97e89e4b18779f1b1ea6ed201a96b401">
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api %
 ```
 
 きちんと `refresh_jti`の値が更新されている事がわかる。
@@ -442,13 +439,13 @@ teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api %
 一連の操作をしたログは以下の通り確認できる
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku logs --tail
-2022-06-02T21:35:40.055012+00:00 app[web.1]: I, [2022-06-03T06:35:40.054921 #6]  INFO -- : [<request_id>] Started POST "/api/v1/auth_token" for 150.249.253.216 at 2022-06-03 06:35:40 +0900
+$ heroku logs --tail
+2022-06-02T21:35:40.055012+00:00 app[web.1]: I, [2022-06-03T06:35:40.054921 #6]  INFO -- : [<request_id>] Started POST "/api/v1/auth_token" for 203.0.113.1 at 2022-06-03 06:35:40 +0900
 2022-06-02T21:35:40.056407+00:00 app[web.1]: I, [2022-06-03T06:35:40.056335 #6]  INFO -- : [<request_id>] Processing by Api::V1::AuthTokenController#create as */*
 2022-06-02T21:35:40.056534+00:00 app[web.1]: I, [2022-06-03T06:35:40.056453 #6]  INFO -- : [<request_id>]   Parameters: {"auth"=>{"email"=>"user0@example.com", "password"=>"[FILTERED]"}, "auth_token"=>{"auth"=>{"email"=>"user0@example.com", "password"=>"[FILTERED]"}}}
-2022-06-02T21:35:40.393250+00:00 heroku[router]: at=info method=POST path="/api/v1/auth_token" host=jwt-v1-api.herokuapp.com request_id=<request_id> fwd="150.249.253.216" dyno=web.1 connect=0ms service=343ms status=200 bytes=1626 protocol=https
+2022-06-02T21:35:40.393250+00:00 heroku[router]: at=info method=POST path="/api/v1/auth_token" host=jwt-v1-api.herokuapp.com request_id=<request_id> fwd="203.0.113.1" dyno=web.1 connect=0ms service=343ms status=200 bytes=1626 protocol=https
 2022-06-02T21:35:40.396164+00:00 app[web.1]: I, [2022-06-03T06:35:40.396081 #6]  INFO -- : [<request_id>] Completed 200 OK in 339ms (Views: 0.3ms | ActiveRecord: 12.2ms | Allocations: 1377)
-2022-06-02T21:35:46.884513+00:00 app[web.1]: I, [2022-06-03T06:35:46.884435 #6]  INFO -- : [<request_id>] Started POST "/api/v1/auth_token" for 150.249.253.216 at 2022-06-03 06:35:46 +0900
+2022-06-02T21:35:46.884513+00:00 app[web.1]: I, [2022-06-03T06:35:46.884435 #6]  INFO -- : [<request_id>] Started POST "/api/v1/auth_token" for 203.0.113.1 at 2022-06-03 06:35:46 +0900
 ```
 
 ### リフレッシュとアクセスを使った Rails のログイン機能の構築
@@ -460,11 +457,11 @@ teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku logs --tail
 
 ## フロントエンドのログイン判定
 
-vuex の user が存在する && auth.expires が有効期限内
+user ストアの current が存在する && auth.expires が有効期限内
 ↓
 loggedIn: true
 
-| vuex の user | expires  | access token                     | refresh token | logged in | redirect           |
+| user.current | expires  | access token                     | refresh token | logged in | redirect           |
 | ------------ | -------- | -------------------------------- | ------------- | --------- | ------------------ |
 | 存在する     | 期限内   | -                                | -             | true      | -                  |
 | 存在する     | 期限切れ | 更新処理(サイレントリフレッシュ) | 有効          | true      | -                  |
@@ -520,14 +517,13 @@ u.fitsplus.jp
 ### Heroku でのカスタムドメインの設定
 
 ```bash
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % heroku domains:add u.fitsplus.jp
+$ heroku domains:add u.fitsplus.jp
 Configure your app's DNS provider to point to the DNS Target solid-rhododendron-b5pfegn1jtlix76xnzq9clnu.herokudns.com.
     For help, see https://devcenter.heroku.com/articles/custom-domains
 
 The domain u.fitsplus.jp has been enqueued for addition
 Run heroku domains:wait 'u.fitsplus.jp' to wait for completion
 Adding u.fitsplus.jp to ⬢ jwt-v1-front... done
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front %
 ```
 
 fitsplus.jp 上でも CNAME で上記の DNS Target を登録する。
@@ -537,19 +533,19 @@ heroku 上では https://dashboard.heroku.com/apps/jwt-v1-front/resources から
 ### API 側
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get API_DOMAIN
+$ heroku config:get API_DOMAIN
 jwt-v1-front.herokuapp.com
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set API_DOMAIN=u.fitsplus.jp
+$ heroku config:set API_DOMAIN=u.fitsplus.jp
 Setting API_DOMAIN and restarting ⬢ jwt-v1-api... done, v20
 API_DOMAIN: u.fitsplus.jp
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get API_DOMAIN
+$ heroku config:get API_DOMAIN
 u.fitsplus.jp
 ```
 
 ### Front 側
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/front % heroku config:set BASE_URL=https://u.fitsplus.jp
+$ heroku config:set BASE_URL=https://u.fitsplus.jp
 Setting BASE_URL and restarting ⬢ jwt-v1-front... done, v15
 BASE_URL: https://u.fitsplus.jp
 ```
@@ -557,23 +553,22 @@ BASE_URL: https://u.fitsplus.jp
 ## Rails 側にカスタムドメイン設定
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku domains
+$ heroku domains
 === jwt-v1-api Heroku Domain
 jwt-v1-api.herokuapp.com
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku domains:add api.u.fitsplus.jp
+$ heroku domains:add api.u.fitsplus.jp
 Configure your app's DNS provider to point to the DNS Target encircled-mandarin-8byc2nzg3s65004d1rt3ugta.herokudns.com.
     For help, see https://devcenter.heroku.com/articles/custom-domains
 
 The domain api.u.fitsplus.jp has been enqueued for addition
 Run heroku domains:wait 'api.u.fitsplus.jp' to wait for completion
 Adding api.u.fitsplus.jp to ⬢ jwt-v1-api... done
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api %
 ```
 
 Rails 側はコマンドラインからプラン変更
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku ps:resize web=hobby
+$ heroku ps:resize web=hobby
 Scaling dynos on ⬢ jwt-v1-api... done
 === Dyno Types
 type  size   qty  cost/mo
@@ -583,7 +578,7 @@ web   Hobby  1    7
 type   total
 ─────  ─────
 Hobby  1
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku ps
+$ heroku ps
 === web (Hobby): /bin/sh -c bundle\ exec\ puma\ -C\ config/puma.rb (1)
 web.1: starting 2022/06/23 06:57:15 +0900 (~ 9s ago)
 ```
@@ -599,7 +594,7 @@ heroku ps:resize web=free
 これもコマンドラインからいけるみたい
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku certs:auto
+$ heroku certs:auto
 === Automatic Certificate Management is enabled on jwt-v1-api
 
 Certificate details:
@@ -619,7 +614,7 @@ api.u.fitsplus.jp  Cert issued  4 minutes
 API_URL もセットしてみる
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set API_URL=https://api.u.fitsplus.jp
+$ heroku config:set API_URL=https://api.u.fitsplus.jp
 Setting API_URL and restarting ⬢ jwt-v1-api... done, v23
 API_URL: https://api.u.fitsplus.jp
 ```
@@ -627,22 +622,22 @@ API_URL: https://api.u.fitsplus.jp
 ### 常時 SSL 化
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get BASE_URL
+$ heroku config:get BASE_URL
 https://jwt-v1-api.herokuapp.com
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set BASE_URL=https://api.u.fitsplus.jp
+$ heroku config:set BASE_URL=https://api.u.fitsplus.jp
 Setting BASE_URL and restarting ⬢ jwt-v1-api... done, v24
 BASE_URL: https://api.u.fitsplus.jp
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get BASE_URL
+$ heroku config:get BASE_URL
 https://api.u.fitsplus.jp
 ```
 
 SameSite 属性の値を変更
 
 ```sh
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:set COOKIES_SAME_SITE=lax
+$ heroku config:set COOKIES_SAME_SITE=lax
 Setting COOKIES_SAME_SITE and restarting ⬢ jwt-v1-api... done, v26
 COOKIES_SAME_SITE: lax
-teruo.kakikubo@QCPF6X4PQY ~/Documents/jwt-rails/api % heroku config:get COOKIES_SAME_SITE
+$ heroku config:get COOKIES_SAME_SITE
 lax
 ```
 

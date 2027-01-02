@@ -20,5 +20,5 @@ export interface Project {
   description?: string
   created_at?: string
   updated_at?: string
-  [key: string]: any // インデックスシグネチャを追加
+  [key: string]: unknown // インデックスシグネチャを追加
 }

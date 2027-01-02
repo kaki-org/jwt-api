@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: jwt-api API
-  version: 1.1.0
+  version: 2.0.0
   description: |
     JWT 認証システムを備えた Rails API の仕様書です。
 
@@ -68,6 +68,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: |
+            リクエスト不正。次のいずれか:
+            - `auth` が無い、空、またはオブジェクトでない
+            - リクエストボディの JSON を解析できない
+
+            `Accept: */*` だけを指定した場合など、JSON を返すと判断できないリクエストではボディは空になる。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 400
+                error: Bad Request
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -87,6 +101,50 @@ paths:
               example:
                 status: 429
                 error: Too many login attempts
+
+    delete:
+      tags:
+        - Authentication
+      summary: ログアウト（トークン破棄）
+      description: |
+        サーバー側の `refresh_jti` を破棄し、リフレッシュトークン Cookie を削除する。
+      operationId: destroyAuthToken
+      security:
+        - refreshCookie: []
+      parameters:
+        - $ref: '#/components/parameters/XRequestedWith'
+      responses:
+        '200':
+          description: ログアウト成功。ボディは空。
+          headers:
+            Set-Cookie:
+              description: 失効済みのリフレッシュトークン Cookie（クライアントはこれで完了を判定できる）
+              schema:
+                type: string
+              example: refresh_token=; path=/; HttpOnly; Max-Age=0
+        '401':
+          description: |
+            セッション無効。次のいずれか:
+            - リフレッシュトークン Cookie が存在しない／復号できない（ボディは空）
+            - jti 不一致（リプレイ検知）。下記スキーマのエラーボディを返す。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 401
+                error: Invalid jti for refresh token
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          description: セッション削除に失敗。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 500
+                error: Could not delete session
 
   /api/v1/auth_token/refresh:
     post:
@@ -129,41 +187,6 @@ paths:
                 error: Invalid jti for refresh token
         '403':
           $ref: '#/components/responses/Forbidden'
-
-  /api/v1/auth_token/destroy:
-    delete:
-      tags:
-        - Authentication
-      summary: ログアウト（トークン破棄）
-      description: |
-        サーバー側の `refresh_jti` を破棄し、リフレッシュトークン Cookie を削除する。
-      operationId: destroyAuthToken
-      security:
-        - refreshCookie: []
-      parameters:
-        - $ref: '#/components/parameters/XRequestedWith'
-      responses:
-        '200':
-          description: ログアウト成功。ボディは空。
-          headers:
-            Set-Cookie:
-              description: 失効済みのリフレッシュトークン Cookie（クライアントはこれで完了を判定できる）
-              schema:
-                type: string
-              example: refresh_token=; path=/; HttpOnly; Max-Age=0
-        '401':
-          description: セッション無効（リフレッシュトークン Cookie なし／無効）。ボディは空。
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          description: セッション削除に失敗。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-              example:
-                status: 500
-                error: Could not delete session
 
   /api/v1/projects:
     get:
@@ -278,6 +301,7 @@ components:
       required:
         - id
         - name
+        - sub
       properties:
         id:
           type: integer
@@ -285,6 +309,10 @@ components:
         name:
           type: string
           example: example
+        sub:
+          type: string
+          description: アクセストークンの `sub` クレームと同じ値（暗号化された user_id）。
+          example: encrypted-user-id--iv--auth-tag
 
     Project:
       type: object

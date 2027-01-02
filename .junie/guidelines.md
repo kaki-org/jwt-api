@@ -46,8 +46,8 @@
    - http://localhost:3000 でアプリケーションにアクセスします
 
 3. **手動セットアップ（Dockerなし）**:
-   - Ruby 4.1.0とNode.js 18.16.0が必要です
-   - データベースにはPostgreSQL 17.5が使用されています
+   - RubyとNode.jsが必要です（バージョンは`.tool-versions`と`front/.tool-versions`を参照）
+   - データベースにはPostgreSQLが使用されています（バージョンは`docker-compose.yml`を参照）
    - 依存関係をインストールします:
      ```
      bundle install
@@ -140,7 +140,7 @@
    - ほとんどのエンドポイントでは、AuthorizationヘッダーのJWTトークンを使用した認証が必要です
 
 4. **フロントエンド連携**:
-   - フロントエンドはNuxt.js 3.3.xで構築されています
+   - フロントエンドはNuxt 4で構築されています
    - UIコンポーネントにはVuetifyが使用されています
    - バックエンドとの通信はAPIエンドポイントを通じて行われます
 
