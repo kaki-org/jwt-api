@@ -169,10 +169,6 @@ node_modules/
 pnpm-debug.log*
 .pnpm-debug.log*
 
-# Ignore uploaded files in development
-/storage/*
-!/storage/.keep
-
 ### Ruby ###
 *.gem
 /.config
@@ -180,8 +176,6 @@ pnpm-debug.log*
 /pkg/
 /spec/reports/
 /spec/examples.txt
-/test/tmp/
-/test/version_tmp/
 /tmp/
 
 # Used by dotenv library to load environment variables.

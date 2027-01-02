@@ -12,7 +12,7 @@ RSpec.describe "AccessTokens" do
     context "auth_token_methodsを使用する場合" do
       it "初期設定値は想定どおりか" do
         expect(encode.send(:algorithm)).to eq("HS256")
-        expect(encode.send(:secret_key)).to eq(encode.send(:decode_key))
+        expect(encode.send(:secret_key)).to eq(UserAuth.token_secret_signature_key)
         expect(encode.send(:user_claim)).to eq(:sub)
         expect(encode.send(:header_fields)).to eq({typ: "JWT", alg: "HS256"})
       end
@@ -48,10 +48,6 @@ RSpec.describe "AccessTokens" do
         expect(payload[user_claim]).to eq(encode.user_id)
         expect(payload[:iss]).to eq(UserAuth.token_issuer)
         expect(payload[:aud]).to eq(UserAuth.token_audience)
-      end
-
-      it "lifetime_textメソッドは想定どおりか" do
-        expect(encode.lifetime_text).to eq("30分")
       end
     end
   end

@@ -8,14 +8,6 @@ class AuthTokenService
     @user = user
   end
 
-  # アクセストークンとリフレッシュトークンのペアを生成
-  def generate_token_pair
-    {
-      access_token: access_token_data,
-      refresh_token: refresh_token_data
-    }
-  end
-
   # アクセストークンの情報を取得
   def access_token_data
     token_instance = encoded_access_token

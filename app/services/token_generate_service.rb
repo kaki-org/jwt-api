@@ -33,24 +33,14 @@ module TokenGenerateService
 
   ## インスタンスメソッド
 
-  # アクセストークンのインスタンス生成
+  # アクセストークンのインスタンス生成(期限変更 => lifetime: 10.minute)
   # verクレームに現在のtoken_versionを付与し、ログアウトで一括失効できるようにする
   def encode_access_token(payload = {})
     UserAuth::AccessToken.new(user_id: id, payload: {ver: token_version}.merge(payload))
   end
 
-  # アクセストークンを返す(期限変更 => lifetime: 10.minute)
-  def to_access_token(payload = {})
-    encode_access_token(payload).token
-  end
-
   # リフレッシュトークンのインスタンス生成
   def encode_refresh_token
     UserAuth::RefreshToken.new(user_id: id)
-  end
-
-  # リフレッシュトークンを返す
-  def to_refresh_token
-    encode_refresh_token.token
   end
 end

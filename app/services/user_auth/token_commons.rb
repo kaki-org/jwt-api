@@ -3,14 +3,9 @@
 module UserAuth
   # トークンを扱う共通モジュール
   module TokenCommons
-    # エンコードキー
+    # エンコード・デコードに使う共通鍵
     def secret_key
       UserAuth.token_secret_signature_key
-    end
-
-    # デコードキー
-    def decode_key
-      UserAuth.token_public_key || secret_key
     end
 
     # アルゴリズム

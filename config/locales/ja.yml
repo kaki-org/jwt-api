@@ -6,7 +6,6 @@ ja:
         email: メールアドレス
         password: パスワード
         activated: アクティブフラグ
-        admin: 管理者フラグ
     errors:
       messages:
         password_too_long: 'は72文字以内で入力してください'
@@ -112,14 +111,6 @@ ja:
       hour: 時
       day: 日
       month: 月
-      year: 年
-    periods:
-      second: 秒
-      minute: 分
-      hour: 時間
-      day: 日
-      week: 週間
-      month: ヶ月
       year: 年
   errors:
     format: "%{attribute}%{message}"

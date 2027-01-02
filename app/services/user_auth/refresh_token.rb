@@ -14,7 +14,7 @@ module UserAuth
         # decode
         @token = token
         # [{payload}, {header}]
-        @payload = JWT.decode(@token.to_s, decode_key, true, verify_claims).first
+        @payload = JWT.decode(@token.to_s, secret_key, true, verify_claims).first
         @user_id = get_user_id_from(@payload)
       else
         # encode
