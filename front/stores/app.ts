@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import type { RememberPath, RouteParams } from '~/types/middleware'
 
 interface AppState {
   styles: {
@@ -8,10 +9,7 @@ interface AppState {
     homePath: {
       name: string
     }
-    rememberPath: {
-      name: string
-      params: Record<string, any>
-    }
+    rememberPath: RememberPath
     redirectPaths: string[]
   }
 }
@@ -48,13 +46,7 @@ export const useAppStore = defineStore('app', {
   },
 
   actions: {
-    setRememberPath({
-      name,
-      params,
-    }: {
-      name: string
-      params?: Record<string, any>
-    }) {
+    setRememberPath({ name, params }: { name: string; params?: RouteParams }) {
       // ログイン前パスが渡された場合は loggedIn.homePath に書き換える
       if (this.loggedIn.redirectPaths.includes(name)) {
         name = this.loggedIn.homePath.name

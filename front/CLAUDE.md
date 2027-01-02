@@ -10,7 +10,7 @@ Nuxt 2 から段階移行したコードベース。Nuxt 4 の既定と異なる
 
 ## API通信
 
-- バックエンド通信は composables/useApi.ts の get/post 等を使う。X-Requested-With ヘッダー・Authorization 付与・401時の自動トークンリフレッシュを担う。stores/user.ts に生 $fetch の直叩きが残っているが、これは真似ない。
+- バックエンド通信は composables/useApi.ts の get/post 等を使う。X-Requested-With ヘッダー・Authorization 付与・401時の自動トークンリフレッシュを担う。ストアやページから生の $fetch を直接呼ばない。
 
 ## 認証・ストア
 

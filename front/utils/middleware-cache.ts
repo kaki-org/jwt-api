@@ -2,34 +2,31 @@
  * ミドルウェア用キャッシュユーティリティ
  */
 
-// プロジェクト一覧のキャッシュ管理
-class ProjectListCache {
-  private static instance: ProjectListCache
-  private cache: Map<string, { data: any; timestamp: number }> = new Map()
-  private readonly TTL = 5 * 60 * 1000 // 5分間のキャッシュ
+import type { Project } from '~/types/middleware'
 
-  static getInstance(): ProjectListCache {
-    if (!ProjectListCache.instance) {
-      ProjectListCache.instance = new ProjectListCache()
-    }
-    return ProjectListCache.instance
-  }
+/**
+ * 有効期限 (TTL) 付きのメモリキャッシュ
+ */
+class TtlCache<T> {
+  private readonly cache = new Map<string, { data: T; timestamp: number }>()
 
-  set(key: string, data: any): void {
+  constructor(private readonly ttl: number) {}
+
+  set(key: string, data: T): void {
     this.cache.set(key, {
       data,
       timestamp: Date.now(),
     })
   }
 
-  get(key: string): any | null {
+  get(key: string): T | null {
     const cached = this.cache.get(key)
     if (!cached) {
       return null
     }
 
     // TTLチェック
-    if (Date.now() - cached.timestamp > this.TTL) {
+    if (Date.now() - cached.timestamp > this.ttl) {
       this.cache.delete(key)
       return null
     }
@@ -42,78 +39,12 @@ class ProjectListCache {
   }
 
   has(key: string): boolean {
-    const cached = this.cache.get(key)
-    if (!cached) {
-      return false
-    }
-
-    // TTLチェック
-    if (Date.now() - cached.timestamp > this.TTL) {
-      this.cache.delete(key)
-      return false
-    }
-
-    return true
+    return this.get(key) !== null
   }
 }
 
-export const projectListCache = ProjectListCache.getInstance()
+// プロジェクト一覧のキャッシュ (5分間)
+export const projectListCache = new TtlCache<Project[]>(5 * 60 * 1000)
 
-/**
- * プロジェクト詳細のキャッシュ管理
- */
-class ProjectDetailCache {
-  private static instance: ProjectDetailCache
-  private cache: Map<string, { data: any; timestamp: number }> = new Map()
-  private readonly TTL = 2 * 60 * 1000 // 2分間のキャッシュ
-
-  static getInstance(): ProjectDetailCache {
-    if (!ProjectDetailCache.instance) {
-      ProjectDetailCache.instance = new ProjectDetailCache()
-    }
-    return ProjectDetailCache.instance
-  }
-
-  set(projectId: string, data: any): void {
-    this.cache.set(projectId, {
-      data,
-      timestamp: Date.now(),
-    })
-  }
-
-  get(projectId: string): any | null {
-    const cached = this.cache.get(projectId)
-    if (!cached) {
-      return null
-    }
-
-    // TTLチェック
-    if (Date.now() - cached.timestamp > this.TTL) {
-      this.cache.delete(projectId)
-      return null
-    }
-
-    return cached.data
-  }
-
-  clear(): void {
-    this.cache.clear()
-  }
-
-  has(projectId: string): boolean {
-    const cached = this.cache.get(projectId)
-    if (!cached) {
-      return false
-    }
-
-    // TTLチェック
-    if (Date.now() - cached.timestamp > this.TTL) {
-      this.cache.delete(projectId)
-      return false
-    }
-
-    return true
-  }
-}
-
-export const projectDetailCache = ProjectDetailCache.getInstance()
+// プロジェクト詳細のキャッシュ (2分間)
+export const projectDetailCache = new TtlCache<Project>(2 * 60 * 1000)
