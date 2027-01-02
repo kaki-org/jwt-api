@@ -1,6 +1,9 @@
 ja:
   activerecord:
     attributes:
+      project:
+        name: プロジェクト名
+        user: ユーザー
       user:
         name: 名前
         email: メールアドレス

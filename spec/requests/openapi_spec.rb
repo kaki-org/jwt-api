@@ -38,6 +38,15 @@ RSpec.describe "OpenAPI定義" do
     end
   end
 
+  context "プロジェクト一覧を取得した場合" do
+    before { projects_api(active_user.encode_access_token.token) }
+
+    it "レスポンスのキーがスキーマと一致する" do
+      expect(response).to have_http_status(:ok)
+      expect(res_body.first.keys).to match_array(schemas["Project"]["properties"].keys)
+    end
+  end
+
   context "authパラメータが無い場合" do
     before { login({}) }
 

@@ -20,7 +20,7 @@ JWT認証は gem に任せず app/services/user_auth/ で自前実装してい�
 - 保護リソースの認証は authenticate_active_user を使う。authenticate_user はメール未認証ユーザーも通すので、新規エンドポイントで使わない。
 - 全リクエストは before_action :xhr_request? で X-Requested-With ヘッダーを検証し、無ければ403。APIモードでもこれが CSRF 対策の中核なので削らない。
 - JTI不一致時は Cookie 削除後にわざと JWT::InvalidJtiError を再raiseし、rescue_from で401を返す (auth_token_controller.rb)。冗長に見えるが意図的なフロー。
-- ProjectsController#index はダミーデータをハードコード返却する仮実装で、Project モデルは存在しない。DBクエリへの「修正」を提案しない。レスポンスキーは updatedAt 等の camelCase。
+- ProjectsController#index は current_user.projects を返す。他ユーザーのプロジェクトを返さないよう、Project を直接検索しない。レスポンスは Project#response_json で組み立て、キーは updatedAt 等の camelCase。
 - リフレッシュトークン Cookie の secure は本番のみ true (auth_token_service.rb)。常時 true にするとローカルで Cookie が送受信できなくなる。
 
 ## Lint
