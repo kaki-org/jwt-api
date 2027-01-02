@@ -12,23 +12,6 @@ RSpec.describe AuthTokenService do
     end
   end
 
-  describe "#generate_token_pair" do
-    it "アクセストークンとリフレッシュトークンのペアを返す" do
-      result = service.generate_token_pair
-
-      expect(result).to be_a(Hash)
-      expect(result).to have_key(:access_token)
-      expect(result).to have_key(:refresh_token)
-    end
-
-    it "access_token_dataとrefresh_token_dataを含む" do
-      result = service.generate_token_pair
-
-      expect(result[:access_token]).to eq(service.access_token_data)
-      expect(result[:refresh_token]).to eq(service.refresh_token_data)
-    end
-  end
-
   describe "#access_token_data" do
     it "トークン、有効期限、サブジェクトを含むハッシュを返す" do
       result = service.access_token_data

@@ -352,7 +352,7 @@ bin/rails g integration_test RefreshToken
 アクセストークンを簡単に得る方法
 
 ```sh
-$ bin/rails r 'puts User.last.to_access_token' | pbcopy
+$ bin/rails r 'puts User.last.encode_access_token.token' | pbcopy
 ```
 
 ### curl コマンドでログイン認証のテスト
@@ -384,7 +384,6 @@ name
 email
 password_digest
 activated
-admin
 created_at
 updated_at
 refresh_jti
@@ -403,7 +402,6 @@ Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.2870 (Free)
  email: "user1@example.com",
  password_digest: "[FILTERED]",
  activated: true,
- admin: false,
  created_at: Wed, 11 May 2022 08:20:05.941092000 JST +09:00,
  updated_at: Wed, 11 May 2022 08:20:05.941092000 JST +09:00,
  refresh_jti: nil>
@@ -431,7 +429,6 @@ Running rails r "pp User.find(2)" on ⬢ jwt-v1-api... up, run.8481 (Free)
  email: "user1@example.com",
  password_digest: "[FILTERED]",
  activated: true,
- admin: false,
  created_at: Wed, 11 May 2022 08:20:05.941092000 JST +09:00,
  updated_at: Fri, 03 Jun 2022 06:48:06.132098000 JST +09:00,
  refresh_jti: "97e89e4b18779f1b1ea6ed201a96b401">

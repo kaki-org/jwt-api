@@ -17,9 +17,6 @@ gem "puma", "~> 8.0", ">= 8.0.2"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 # gem "jbuilder"
 
-# Use Redis adapter to run Action Cable in production
-# gem "redis", "~> 4.0"
-
 # Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
 # gem "kredis"
 
@@ -33,9 +30,6 @@ gem "tzinfo-data", platforms: %i[mingw mswin x64_mingw jruby]
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
-
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-# gem "image_processing", "~> 1.2"
 
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin AJAX possible
 gem "rack-cors", ">= 2.0.2"
@@ -63,8 +57,6 @@ group :development do
 end
 
 group :test do
-  # テスト結果色付け Doc: https://github.com/kern/minitest-reporters
-  gem "minitest-reporters", "~> 1.6"
   gem "simplecov", require: false
   gem "simplecov-cobertura"
 end

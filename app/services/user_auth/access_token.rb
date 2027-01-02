@@ -14,7 +14,7 @@ module UserAuth
         # decode
         @token = token
         @options = options
-        @payload = JWT.decode(@token.to_s, decode_key, true, verify_claims.merge(@options)).first
+        @payload = JWT.decode(@token.to_s, secret_key, true, verify_claims.merge(@options)).first
         @user_id = get_user_id_from(@payload)
       else
         # encode
@@ -32,12 +32,6 @@ module UserAuth
       raise UserAuth::RevokedTokenError unless token_version_valid?(user)
 
       user
-    end
-
-    # @lifetimeの日本語テキストを返す
-    def lifetime_text
-      time, period = @lifetime.inspect.sub(/s\z/, "").split
-      time + I18n.t("datetime.periods.#{period}", default: "")
     end
 
     private

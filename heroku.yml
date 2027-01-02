@@ -9,8 +9,6 @@ setup:
     RACK_ENV: production
     # Railsへ現在の環境を示す
     RAILS_ENV: production
-    # ログ出力のフラグ(enabled => 出力する)
-    RAILS_LOG_TO_STDOUT: enabled
     # publicディレクトリからの静的ファイルを提供してもらうかのフラグ(enabled => 提供してもらう。APIモードではほぼ意味なし)
     RAILS_SERVE_STATIC_FILES: enabled
 # ビルドを定義する

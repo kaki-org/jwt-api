@@ -45,10 +45,6 @@ module UserAuth
   mattr_accessor :token_secret_signature_key
   self.token_secret_signature_key = Rails.application.secret_key_base
 
-  # 署名・検証に使用する公開鍵(RS256)
-  mattr_accessor :token_public_key
-  self.token_public_key = nil
-
   # ユーザーが見つからない場合のエラーを指定
   mattr_accessor :not_found_exception_class
   self.not_found_exception_class = ActiveRecord::RecordNotFound
